@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Report Quest · Muhibbah</title>
+<meta name="claude:search" content="A mobile safety-reporting game for construction sites. Workers build a hard-hat avatar, submit safety observations for XP and points, and spend points on new helmets, vests and a final glowing upgrade. HSE admins verify or reject reports with a reason, send point-earning blasts and post site news. Dark, chunky game-style interface with a leaderboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Barlow+Condensed:wght@700;800&family=Noto+Sans+Bengali:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#020617;--p:#0f172a;--p2:#1e293b;--ln:#334155;--ink:#f8fafc;--mut:#94a3b8;--am:#fbbf24;--amd:#b45309;--em:#34d399;--sk:#38bdf8;--ro:#fb7185;--rod:#e11d48}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,'Noto Sans Bengali',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+[hidden]{display:none!important}
+button:disabled{cursor:not-allowed;opacity:.4}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.d{font-family:"Barlow Condensed",Barlow,'Noto Sans Bengali',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.mut{color:var(--mut)}.sm{font-size:13px}.b{font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#shell{position:relative;max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+@media(min-width:500px){#shell{border-inline:2px solid var(--p2)}}
+.offl{background:#7c2d12;color:#fed7aa;text-align:center;font-size:13px;font-weight:700;padding:4px}
+.brand{background:#fff;display:flex;justify-content:center;align-items:center;padding:7px 14px;border-bottom:3px solid var(--am)}
+.brand img{height:34px;width:auto;max-width:100%;display:block}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:2px solid var(--p2);background:var(--bg)}
+header .logo{flex:1;font-size:26px;color:var(--am)}
+.pts{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--am);border-radius:999px;padding:3px 10px 3px 4px;font-weight:800;font-variant-numeric:tabular-nums}
+.bell{position:relative;width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--ln);border-radius:14px}
+.bell i{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--rod);font:800 12px/20px Barlow,system-ui,sans-serif;text-align:center;font-style:normal;padding:0 5px}
+main{flex:1;overflow-y:auto;padding:4px 14px 24px}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:2px solid var(--p2);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:11px;font-weight:800;color:var(--mut)}
+nav button[aria-current=page]{color:var(--am)}
+nav button[aria-current=page]::before{content:"";position:absolute;top:-2px;left:22%;right:22%;height:3px;border-radius:2px;background:var(--am)}
+nav i{position:absolute;top:4px;left:58%;width:10px;height:10px;border-radius:50%;background:var(--rod)}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+<style>
+.homehero{text-align:center;padding:14px 0 6px}
+.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.langs button{min-height:40px;border:2px solid var(--ln);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;background:var(--p)}
+.langs button[aria-pressed=true]{border-color:var(--am);background:var(--am);color:#0b1220}
+:lang(bn) .d,.d:lang(bn){letter-spacing:0;line-height:1.25}
+html[lang=bn] .sm{font-size:14.5px}html[lang=bn] nav button{font-size:12.5px}html[lang=bn] .lb{font-size:15px}html[lang=bn] .stat small,html[lang=bn] .wstats span,html[lang=bn] .vstats span{font-size:12.5px}html[lang=bn] .item{font-size:13px}
+.crew{display:flex;justify-content:center;align-items:flex-end;height:170px;margin-top:6px}
+.crew>div{width:110px;margin:0 -14px}.crew svg{width:100%;height:auto}
+.crew .c1{width:136px;z-index:2;animation:bob 3s ease-in-out infinite}.crew .c0,.crew .c2{opacity:.92}
+.homecard{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-top:12px;text-align:left;transition:transform .1s}
+.homecard:active:not(:disabled){transform:scale(.98)}
+.hicon{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#0b1220;flex:none}
+.wrow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px}
+.wstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.wstats span{border:2px solid var(--ln);border-radius:12px;padding:6px;text-align:center;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase}
+.wstats b{display:block;font:800 22px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--ink)}
+.xbtn{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:#020617;display:grid;place-items:center}
+.field.up{text-transform:uppercase}.field.pinw{font-size:22px;letter-spacing:.3em;text-align:center}.field.pin{font-size:24px;letter-spacing:.5em;text-align:center}
+header .logo{font-size:24px}
+</style>
+<style>
+.fl{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fl svg{width:100%!important;height:100%!important;display:block}
+.stage .fl{opacity:.75}.stage .fl::after{content:"";position:absolute;inset:0;background:radial-gradient(55% 65% at 50% 50%,#02061733,#020617d9)}
+.fbox{position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--ln);padding:4px 0 0}
+.fbox .fl{opacity:.7}.fbox .fl::after{content:"";position:absolute;inset:0;background:linear-gradient(#02061700,#020617b3)}
+.fbox>svg:last-child{position:relative;display:block;width:100%;height:auto}
+.fh{position:relative;display:block;width:50px;height:50px;flex:none;border-radius:14px;overflow:hidden;border:2px solid #0b1220}
+.fh .fl{opacity:.8}.fh>svg:last-child{position:relative;width:100%;height:100%}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.flags button{border:2px solid var(--ln);border-radius:12px;background:var(--p);padding:5px;font-size:11px;font-weight:800}
+.flags button svg{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:5px;margin-bottom:4px}
+.fl.none{background:radial-gradient(80% 80% at 50% 30%,#334155,#0f172a)}
+.fl img{width:100%;height:100%;object-fit:cover;display:block}
+.fsw{display:block;width:100%;aspect-ratio:3/2;border-radius:5px;margin-bottom:4px;object-fit:cover}
+.fsw.none{background:radial-gradient(80% 80% at 50% 30%,#475569,#0f172a)}
+.fcam{display:grid!important;place-items:center;color:#cbd5e1}
+.fup{position:relative;border:2px dashed var(--sk);border-radius:12px;background:var(--p);padding:5px;font-size:11px;font-weight:800;text-align:center;cursor:pointer}
+.fup[aria-pressed=true]{border-style:solid;border-color:var(--am);background:#451a03}
+.fup input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.flags button{text-align:center}
+.flags button[aria-pressed=true]{border-color:var(--am);background:#451a03;box-shadow:0 0 14px #fbbf2455}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;text-align:center}
+.stage.big{height:320px}.stage.big>svg{height:290px}
+.lvtag{position:absolute;top:12px;left:12px;z-index:2;background:var(--am);color:#0b1220;border-radius:10px;padding:5px 10px;font-size:18px}
+.vstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.vstats span{border:2px solid var(--ln);border-radius:14px;padding:8px 4px;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase}
+.vstats b{display:block;font:800 17px/1.1 "Barlow Condensed",Barlow,sans-serif;color:var(--ink);margin-bottom:2px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-top:14px}
+.th{border-radius:16px;padding:2px;border:2px solid transparent}.th .fh{width:100%;height:auto;aspect-ratio:1}
+.th.on{border-color:var(--am);box-shadow:0 0 14px #fbbf2466}
+</style>
+<div id="shell">
+<div class="brand"><img src="data:image/png;base64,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" alt="Muhibbah Engineering (M) Bhd" width="473" height="106"></div>
+<header><button class="bell" id="home" data-act="goHome" aria-label="Home" hidden><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><div class="logo d">Report Quest</div><span id="htag"></span><span id="hpts"></span><button class="bell" id="bell" data-act="inbox" aria-label="Notifications"></button></header>
+<div id="offl" class="offl" hidden>Offline · showing last saved data</div>
+<main id="main"><p class="mut" style="padding:30px 4px">Loading your site…</p></main>
+<nav id="nav"></nav>
+</div>
+
+<style>
+h2.sec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 8px;font-size:19px}
+.card{border:2px solid var(--ln);background:var(--p);border-radius:18px}
+.pad{padding:14px}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border-bottom:4px solid var(--amd);background:var(--am);color:#0b1220;padding:10px 14px;font:800 20px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em;transition:transform .1s}
+.btn:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.btn.g{background:var(--em);border-color:#047857}.btn.r{background:var(--rod);border-color:#9f1239;color:#fff}.btn.s{background:var(--p2);border-color:#0b1220;color:var(--ink)}
+.ghost{min-height:44px;border:2px solid var(--ln);border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px}
+.ghost.on{border-color:var(--am);background:var(--am);color:#0b1220}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border:2px solid var(--ln);border-radius:16px;background:var(--p);margin-top:10px}
+.seg button{min-height:42px;border-radius:12px;font:800 16px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#cbd5e1;position:relative}
+.seg button[aria-pressed=true]{background:var(--am);color:#0b1220}
+.seg b{display:inline-block;margin-left:4px;min-width:18px;border-radius:9px;background:var(--rod);color:#fff;font:800 11px/18px Barlow,system-ui,sans-serif;padding:0 4px}
+.field{display:block;width:100%;border:2px solid #475569;background:var(--p);border-radius:14px;padding:12px;font-size:16px;font-weight:600}
+textarea.field{resize:vertical;min-height:84px}
+label.lb{display:block;margin:12px 0 5px;font-size:14px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:800;text-transform:uppercase;color:#0b1220}
+.st{display:inline-flex;align-items:center;gap:4px;border:2px solid;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800}
+.row{display:flex;align-items:center;gap:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.photo{display:block;width:100%;height:170px;object-fit:cover;background:var(--p2)}
+.why{margin-top:8px;border-left:4px solid var(--ro);background:#4c0519;border-radius:8px;padding:8px 10px;font-size:14px}
+.good{margin-top:8px;border-left:4px solid var(--em);background:#022c22;border-radius:8px;padding:8px 10px;font-size:14px}
+.empty{padding:18px;text-align:center;color:#cbd5e1;font-weight:700}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+
+<style>
+.hero{border-color:var(--am);padding:14px;background:radial-gradient(120% 80% at 20% 0%,#1e293b,var(--p) 70%)}
+.hero .av{width:128px;flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.name{font-size:30px;overflow-wrap:anywhere}
+.xp{height:20px;border:2px solid #475569;border-radius:999px;background:var(--bg);overflow:hidden;margin-top:5px}
+.xp div{height:100%;border-radius:999px;background:linear-gradient(90deg,#38a8ff,#22d38a,#ffb200);box-shadow:0 0 14px #22d38a;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.ranks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0 0;padding:0;list-style:none;text-align:center;font:800 10px/1.15 Barlow,system-ui,sans-serif;text-transform:uppercase}
+.ranks li{border-top:4px solid var(--ln);padding-top:4px;color:#64748b}.ranks li.on{border-color:var(--am);color:var(--am)}
+.stat{border:2px solid;border-radius:16px;padding:10px 12px}.stat div{font-size:34px}
+.stat small{display:block;font-size:12px;font-weight:800;text-transform:uppercase}
+.log{display:flex;gap:10px;padding:8px}
+.log img,.log .ph{width:76px;height:76px;flex:none;border-radius:12px;object-fit:cover;background:var(--p2);display:grid;place-items:center;font-size:11px;color:var(--mut)}
+.glowtxt{color:#fde68a;text-shadow:0 0 10px #fbbf24}
+</style>
+
+<style>
+.tier{display:flex;width:100%;align-items:center;gap:10px;border:2px solid;border-radius:16px;padding:12px;text-align:left;background:var(--p);transition:transform .1s}
+.tier:active{transform:scale(.98)}
+.tier .d{font-size:21px}
+.upl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:2px solid var(--sk);background:#082f49;border-radius:14px;color:#bae6fd;font-weight:800;cursor:pointer;position:relative}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--ln);border-radius:16px;padding:12px;margin-top:8px;cursor:pointer;font-weight:700;font-size:14px}
+.chk input{width:24px;height:24px;accent-color:#10b981;flex:none}
+.stick{position:sticky;bottom:-24px;margin:14px -14px 0;padding:12px 14px 20px;background:linear-gradient(transparent,var(--bg) 22%)}
+</style>
+
+<style>
+.stage{position:relative;display:grid;place-items:center;height:230px;border-radius:22px;border:2px solid var(--ln);overflow:hidden;background:radial-gradient(60% 60% at 50% 45%,#334155,#0f172a 70%),var(--p)}
+.stage::after{content:"";position:absolute;left:18%;right:18%;bottom:16px;height:16px;border-radius:50%;background:#020617;opacity:.6}
+.stage>svg{position:relative;z-index:1;height:210px;width:auto}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.item{border:2px solid var(--ln);background:var(--p);border-radius:16px;padding:8px 4px 8px;text-align:center;font-size:12px;font-weight:800;line-height:1.15}
+.item[aria-pressed=true]{border-color:var(--am);box-shadow:0 0 16px #fbbf2466}
+.item svg{width:58px;height:58px;display:block;margin:0 auto 4px}
+.item .c{display:block;margin-top:3px;color:var(--am)}
+.item .c.own{color:var(--em)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:46px;height:46px;border-radius:14px;border:3px solid var(--ln)}
+.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--am)}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.faces button{border:2px solid var(--ln);border-radius:14px;background:var(--p);padding:4px;font-size:11px;font-weight:800}
+.faces button[aria-pressed=true]{border-color:var(--am);background:#451a03}
+.faces svg{width:100%;height:auto;display:block}
+.glow .gp{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--gc,#fde047))}
+.aura{animation:aura 2.4s ease-in-out infinite;transform-origin:60px 80px}
+@keyframes aura{50%{opacity:.55;transform:scale(1.06)}}
+.spark{animation:spark 1.6s ease-in-out infinite}.sp2{animation-delay:.55s}.sp3{animation-delay:1.1s}
+@keyframes spark{50%{opacity:.1}}
+</style>
+
+<style>
+.bl{border-left:6px solid var(--sk)}.bl.urg{border-color:var(--rod);border-left-width:6px}
+.bl.unread{box-shadow:0 0 18px #38bdf833}
+.lb li{display:flex;align-items:center;gap:8px;padding:8px;border:2px solid var(--ln);border-radius:16px;background:var(--p)}
+.lb li.me{border-color:var(--am);background:#451a03;box-shadow:0 0 18px #ffb20055}
+.lb .rk{width:30px;text-align:center;font-size:20px;flex:none}
+.lb svg{width:50px;height:50px;flex:none}
+.lb .xpv{text-align:right;flex:none}.lb .xpv div{font-size:24px}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;z-index:40;background:#020617d9;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.sheet{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;border-radius:24px;border:2px solid var(--ln);background:var(--p);padding:18px;animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(.8);opacity:0}}
+.sheet .tag{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:4px 10px;font:800 13px/1 Barlow,system-ui,sans-serif;text-transform:uppercase}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:50;width:min(92vw,420px);border:2px solid var(--em);background:#022c22;border-radius:18px;padding:12px 14px;animation:pop .35s cubic-bezier(.2,1.5,.4,1);box-shadow:0 10px 40px #000}
+.toast.bad{border-color:var(--ro);background:#4c0519}
+.cf{position:fixed;left:50%;top:40%;z-index:60;pointer-events:none}
+.cf span{position:absolute;width:9px;height:13px;border-radius:2px;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gChrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".45" stop-color="#94a3b8"/><stop offset=".55" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset=".45" stop-color="#eab308"/><stop offset=".6" stop-color="#fde047"/><stop offset="1" stop-color="#a16207"/></linearGradient>
+<linearGradient id="gDiamond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#bae6fd"/><stop offset=".5" stop-color="#e0f2fe"/><stop offset=".7" stop-color="#7dd3fc"/><stop offset="1" stop-color="#a5b4fc"/></linearGradient>
+<radialGradient id="gAura"><stop offset="0" stop-color="#fde047" stop-opacity=".75"/><stop offset=".6" stop-color="#22d3ee" stop-opacity=".25"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+</defs>
+</svg>
+<div id="ovl"></div><div id="tst"></div>
+
+<script>
+{
+/* ---------- game rules ---------- */
+const TIERS={
+  good:{label:'Good Observation',short:'Good',xp:10,eg:'Safe behaviour or clean area',c:'#34d399'},
+  minor:{label:'UA / UC',short:'UA/UC',xp:30,eg:'Non human issue',c:'#38bdf8'},
+  moderate:{label:'Personnel Safety',short:'Personnel',xp:60,eg:'Human issue',c:'#fbbf24'}
+};
+const FIX=20;
+const award=(t,f)=>(TIERS[t]?TIERS[t].xp:0)+(f&&t!=='good'?FIX:0);
+const RANKS=[{name:'Rookie',lv:1},{name:'Safety Scout',lv:3},{name:'Hazard Hunter',lv:6},{name:'Site Legend',lv:10}];
+const lvl=x=>Math.floor(Math.max(0,x)/100)+1;
+const rank=x=>[...RANKS].reverse().find(r=>lvl(x)>=r.lv);
+const REJECT_WHY=['Photo does not show the hazard','Not a safety issue','Duplicate of an earlier report','Wrong category chosen','Location not clear enough'];
+const NEWS_CAT={toolbox:['Toolbox talk','#38bdf8'],alert:['Safety alert','#fb7185'],campaign:['Campaign','#fbbf24'],site:['Site news','#34d399']};
+
+/* ---------- wardrobe ---------- */
+const SKIN=['#f6d3b3','#e9b48a','#c98e5f','#9a6440','#6b4329'];
+const FACES=[['smile','Smile'],['grin','Grin'],['focused','Focused'],['wink','Wink'],['calm','Calm']];
+const FACIAL=[['none','None'],['moustache','Moustache'],['beard','Beard'],['goatee','Goatee'],['stubble','Stubble'],['glasses','Glasses']];
+const PANTS={navy:'#1e3a8a',khaki:'#a3895a',black:'#1f2937',grey:'#6b7280',olive:'#4d5b2f'};
+const SHOES={black:'#111827',brown:'#6b3f1f',tan:'#b07a3c',grey:'#4b5563'};
+const SHOP={
+  helmet:[['h-yellow','Classic Yellow',0,'#facc15'],['h-blue','Steel Blue',100,'#2563eb'],['h-green','Safety Green',150,'#16a34a'],['h-red','Fire Red',200,'#dc2626'],['h-white','Supervisor White',250,'#f1f5f9'],['h-black','Night Black',300,'#1f2937'],['h-chrome','Chrome',450,'url(#gChrome)'],['h-gold','Diamond',700,'url(#gDiamond)']],
+  vest:[['v-orange','Classic Orange',0,'#f97316'],['v-lime','Lime',150,'#a3e635'],['v-yellow','Hi-vis Yellow',150,'#fde047'],['v-blue','Marshal Blue',200,'#3b82f6'],['v-gold','Gold',450,'url(#gGold)'],['v-diamond','Diamond',700,'url(#gDiamond)']],
+  glow:[['glow','Legend Glow',2500,'']]
+};
+const ITEM={};for(const k in SHOP)for(const [id,name,cost,v] of SHOP[k])ITEM[id]={id,name,cost,v,k};
+const DEFAULT_LOOK={flag:'my',skin:1,face:'smile',facial:'none',pants:'navy',shoes:'black',helmet:'h-yellow',vest:'v-orange',glow:false};
+const lookOf=p=>({...DEFAULT_LOOK,...(p&&p.look||{})});
+const coOf=p=>String((p&&(p.company||p.team))||'');
+
+
+/* ---------- flags (simplified) ---------- */
+const star=(cx,cy,r,n=5,k=.4,rot=-90)=>{const p=[];for(let i=0;i<n*2;i++){const a=(rot+i*180/n)*Math.PI/180,q=i%2?r*k:r;p.push((cx+q*Math.cos(a)).toFixed(2)+','+(cy+q*Math.sin(a)).toFixed(2))}return p.join(' ')};
+const FLAGS={
+ bd:['Bangladesh',()=>`<rect width="30" height="20" fill="#006a4e"/><circle cx="13.5" cy="10" r="6" fill="#f42a41"/>`],
+ kh:['Cambodia',()=>`<rect width="30" height="20" fill="#032ea1"/><rect y="5" width="30" height="10" fill="#e00025"/><path d="M9 13.6h12v1H9zM10 13.6v-2.2h10v2.2zM11 11.4l.8-2.6.8 2.6zM14.2 11.4l.8-4.2.8 4.2zM17.4 11.4l.8-2.6.8 2.6zM12.6 11.4l.6-1.8.6 1.8zM16.2 11.4l.6-1.8.6 1.8z" fill="#fff"/>`],
+ id:['Indonesia',()=>`<rect width="30" height="10" fill="#ce1126"/><rect y="10" width="30" height="10" fill="#fff"/>`],
+ pk:['Pakistan',()=>`<rect width="30" height="20" fill="#01411c"/><rect width="7.5" height="20" fill="#fff"/><circle cx="18.2" cy="10" r="5.4" fill="#fff"/><circle cx="19.6" cy="8.7" r="4.8" fill="#01411c"/><polygon points="${star(21.3,7.4,1.6,5,.4,-55)}" fill="#fff"/>`],
+ my:['Malaysia',()=>{let s='';for(let i=0;i<14;i++)s+=`<rect y="${(i*20/14).toFixed(2)}" width="30" height="${(20/14+.05).toFixed(2)}" fill="${i%2?'#fff':'#cc0001'}"/>`;return s+`<rect width="15" height="11.43" fill="#010066"/><circle cx="6" cy="5.7" r="3.9" fill="#fc0"/><circle cx="7.1" cy="5.7" r="3.3" fill="#010066"/><polygon points="${star(11.2,5.7,2.9,14,.45)}" fill="#fc0"/>`}],
+ mm:['Myanmar',()=>`<rect width="30" height="6.67" fill="#fecb00"/><rect y="6.67" width="30" height="6.67" fill="#34b233"/><rect y="13.33" width="30" height="6.67" fill="#ea2839"/><polygon points="${star(15,10.9,7.6,5,.38)}" fill="#fff"/>`],
+ ph:['Philippines',()=>`<rect width="30" height="10" fill="#0038a8"/><rect y="10" width="30" height="10" fill="#ce1126"/><path d="M0 0l17.3 10L0 20z" fill="#fff"/><polygon points="${star(5.8,10,3.3,8,.5)}" fill="#fcd116"/><circle cx="5.8" cy="10" r="1.6" fill="#fcd116"/><polygon points="${star(1.7,2.6,.9)}" fill="#fcd116"/><polygon points="${star(1.7,17.4,.9)}" fill="#fcd116"/><polygon points="${star(14.3,10,.9)}" fill="#fcd116"/>`],
+ sg:['Singapore',()=>`<rect width="30" height="10" fill="#ef3340"/><rect y="10" width="30" height="10" fill="#fff"/><circle cx="5.6" cy="5" r="3.2" fill="#fff"/><circle cx="6.8" cy="5" r="3" fill="#ef3340"/>${[0,1,2,3,4].map(i=>{const a=(-90+i*72)*Math.PI/180;return `<polygon points="${star(8.6+1.5*Math.cos(a),5.1+1.5*Math.sin(a),.55)}" fill="#fff"/>`}).join('')}`],
+ th:['Thailand',()=>`<rect width="30" height="20" fill="#a51931"/><rect y="3.33" width="30" height="13.33" fill="#f4f5f8"/><rect y="6.67" width="30" height="6.67" fill="#2d2a4a"/>`],
+ in:['India',()=>`<rect width="30" height="6.67" fill="#ff9933"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".45"/><circle cx="15" cy="10" r=".5" fill="#000080"/><path d="${Array.from({length:24},(_,i)=>{const a=i*15*Math.PI/180;return `M15 10L${(15+2.5*Math.cos(a)).toFixed(2)} ${(10+2.5*Math.sin(a)).toFixed(2)}`}).join('')}" stroke="#000080" stroke-width=".18"/>`],
+ vn:['Vietnam',()=>`<rect width="30" height="20" fill="#da251d"/><polygon points="${star(15,10.4,6)}" fill="#ff0"/>`]
+};
+const flagSvg=c=>`<svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(FLAGS[c]||FLAGS.my)[1]()}</svg>`;
+const flagBg=L=>{const c=L&&L.flag;if(c==='none')return `<div class="fl none"></div>`;if(c==='photo'&&L.bgLocal)return `<div class="fl"><img src="${L.bgLocal}" alt=""></div>`;if(c==='photo'&&L.bgPhoto)return `<div class="fl"><img src="${blob(L.bgPhoto)}" alt="" referrerpolicy="no-referrer"></div>`;if(c==='photo')return `<div class="fl none"></div>`;return `<div class="fl">${flagSvg(c)}</div>`};
+const flagName=c=>c==='none'?T('no_flag'):c==='photo'?T('own_photo'):FLAGS[c]?T('fl_'+c):T('fl_my');
+const fhead=(L,label)=>`<span class="fh">${flagBg(L)}${avatar(L,{head:1,label})}</span>`;
+
+/* ---------- helpers ---------- */
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const mkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?T('just_now'):m<60?T('ago_m',{n:m}):m<1440?T('ago_h',{n:Math.round(m/60)}):T('ago_d',{n:Math.round(m/1440)})};
+const dmy=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'–';
+const blob=id=>id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200':'';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+async function hashPin(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rq2:'+salt+':'+pin));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+const pinOk=p=>/^\d{4}$/.test(p||'');
+const P={
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+ plus:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14h6M12 17v-6"/>',
+ news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',
+ trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0z"/>',
+ shirt:'<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+ check:'<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ mega:'<path d="m3 11 18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+ cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+ up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+ zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+ pin:'<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ tick:'<path d="M20 6 9 17l-5-5"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'
+};
+const ic=(n,s=22)=>`<svg class="ico" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${P[n]}</svg>`;
+const coin=(s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#b45309" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#b45309" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/* ---------- avatar ---------- */
+const O='#0b1220';
+function faceSvg(f){
+  const eye=(x)=>`<circle cx="${x}" cy="45" r="2.5" fill="${O}"/>`;
+  const smile=`<path d="M53 53q7 6 14 0" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  if(f==='grin')return eye(52)+eye(68)+`<path d="M51 51h18q-1 9-9 9t-9-9z" fill="#7f1d1d" stroke="${O}" stroke-width="1.6"/><path d="M52.5 52h15v2.5h-15z" fill="#fff"/>`;
+  if(f==='focused')return `<path d="M48 40l8 2M72 40l-8 2" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`+eye(52)+eye(68)+`<path d="M55 55h10" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if(f==='wink')return eye(52)+`<path d="M65 46q3-3 6 0" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+smile;
+  if(f==='calm')return `<path d="M49 46q3-3 6 0M65 46q3-3 6 0" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M55 54q5 3 10 0" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  return eye(52)+eye(68)+smile;
+}
+function facialSvg(f){
+  const h='#2b1b10';
+  if(f==='moustache')return `<path d="M51 51.5q4.5-4 9-1q4.5-3 9 1q-4 3.5-9 1.5q-5 2-9-1.5z" fill="${h}"/>`;
+  if(f==='beard')return `<path d="M40 44q1 20 20 20t20-20q-2 6-6 8q-3 4-14 4t-14-4q-4-2-6-8z" fill="${h}"/><path d="M52 52q8-3 16 0" stroke="${h}" stroke-width="3" fill="none"/>`;
+  if(f==='goatee')return `<path d="M55 58q5 3 10 0q-1 7-5 8q-4-1-5-8z" fill="${h}"/>`;
+  if(f==='stubble')return `<path d="M42 50q2 14 18 14t18-14q-4 8-18 8t-18-8z" fill="#000" opacity=".18"/>`;
+  if(f==='glasses')return `<g fill="none" stroke="${O}" stroke-width="2"><circle cx="52" cy="45" r="5.5"/><circle cx="68" cy="45" r="5.5"/><path d="M57.5 45h5M46.5 44l-5-2M73.5 44l5-2"/></g>`;
+  return '';
+}
+function avatar(look,opt={}){
+  const L={...DEFAULT_LOOK,...look},sk=SKIN[L.skin]||SKIN[1];
+  const hm=(ITEM[L.helmet]||ITEM['h-yellow']).v,vs=(ITEM[L.vest]||ITEM['v-orange']).v;
+  const pn=PANTS[L.pants]||PANTS.navy,sh=SHOES[L.shoes]||SHOES.black,g=!!L.glow;
+  const vb=opt.head?'22 6 76 74':'0 0 120 152';
+  const gp=g?' class="gp"':'';
+  return `<svg viewBox="${vb}" ${opt.head?'':'width="120" height="152"'} role="img" aria-label="${esc(opt.label||'Worker avatar')}" class="${g?'glow':''}" style="--gc:#fde047">
+${g&&!opt.head?`<circle class="aura" cx="60" cy="80" r="62" fill="url(#gAura)"/>`:''}
+${opt.head?'':`<g${gp}><path d="M36 134h20v10a3 3 0 0 1-3 3H33a3 3 0 0 1-3-3v-3q0-7 6-7z" fill="${sh}" stroke="${O}" stroke-width="2"/><path d="M64 134h20q6 0 6 7v3a3 3 0 0 1-3 3H67a3 3 0 0 1-3-3z" fill="${sh}" stroke="${O}" stroke-width="2"/><path d="M31 141h8M81 141h8" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M40 100h19v36H40zM61 100h19v36H61z" fill="${pn}" stroke="${O}" stroke-width="2"/><path d="M40 127h19M61 127h19" stroke="#e5e7eb" stroke-width="2.5" opacity=".7"/>
+<path d="M24 72q2-6 10-6l2 30-8 3z" fill="#374151" stroke="${O}" stroke-width="2"/><path d="M96 72q-2-6-10-6l-2 30 8 3z" fill="#374151" stroke="${O}" stroke-width="2"/>
+<circle cx="30" cy="102" r="6" fill="${sk}" stroke="${O}" stroke-width="2"/><circle cx="90" cy="102" r="6" fill="${sk}" stroke="${O}" stroke-width="2"/>
+<path d="M53 56h14v12H53z" fill="${sk}"/>
+<path d="M34 70q0-6 8-6h36q8 0 8 6v34H34z" fill="#374151" stroke="${O}" stroke-width="2"/>
+<g${gp}><path d="M34 70q0-6 8-6h11l7 14 7-14h11q8 0 8 6v34H63V80h-6v24H34z" fill="${vs}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M35 88h22M63 88h22M35 96h22M63 96h22M45 65v39M75 65v39" stroke="#e5e7eb" stroke-width="3" opacity=".85"/>${L.vest==='v-diamond'?`<path d="M36 72l8 8-8 8M84 72l-8 8 8 8M50 66l-6 14M70 66l6 14" stroke="#0ea5e9" stroke-width="1.2" fill="none" opacity=".7"/>`:''}${L.vest==='v-gold'||L.vest==='v-diamond'?`<g fill="#fff"><path class="spark" d="M40 73l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z"/><path class="spark sp2" d="M79 82l1.1 2.7 2.7 1.1-2.7 1.1-1.1 2.7-1.1-2.7-2.7-1.1 2.7-1.1z"/><path class="spark sp3" d="M52 99l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></g>`:''}</g>`}
+<circle cx="40" cy="46" r="4" fill="${sk}" stroke="${O}" stroke-width="2"/><circle cx="80" cy="46" r="4" fill="${sk}" stroke="${O}" stroke-width="2"/>
+<circle cx="60" cy="45" r="20" fill="${sk}" stroke="${O}" stroke-width="2"/>
+${facialSvg(L.facial)}${faceSvg(L.face)}
+<g${gp}><path d="M38 38c0-15 9-24 22-24s22 9 22 24z" fill="${hm}" stroke="${O}" stroke-width="2"/>
+<rect x="33" y="35" width="54" height="7" rx="3.5" fill="${hm}" stroke="${O}" stroke-width="2"/>
+<path d="M60 14v21" stroke="${O}" stroke-width="2" opacity=".35"/><path d="M46 22q4-5 9-6" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round" fill="none"/>${L.helmet==='h-gold'?`<path d="M42 37l8-18 10 18 10-18 8 18M50 19l10-5 10 5" stroke="#0ea5e9" stroke-width="1.2" fill="none" opacity=".7"/><path d="M33 38.5h54" stroke="#fff" stroke-width="1.5" opacity=".8"/><path class="spark" d="M71 20l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#fff"/>`:''}</g>
+${g?`<g fill="#fff" class="spark"><path d="M20 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M98 58l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/></g>`:''}
+</svg>`;
+}
+
+/* ---------- languages (worker + visitor screens; admin stays English) ---------- */
+const LANGS=[['en','English'],['id','Bahasa Indonesia'],['bn','বাংলা']];
+const I18N={
+nav_hero:['Hero','Pahlawan','হিরো'],nav_report:['Report','Lapor','রিপোর্ট'],nav_news:['News','Berita','খবর'],nav_board:['Board','Peringkat','র‍্যাংকিং'],nav_shop:['Shop','Toko','দোকান'],nav_players:['Players','Pemain','খেলোয়াড়'],
+points:['Points','Poin','পয়েন্ট'],visitor:['Visitor','Pengunjung','দর্শক'],language:['Language','Bahasa','ভাষা'],
+tagline:['Spot hazards. Earn XP and points. Get everyone home safe.','Temukan bahaya. Dapatkan XP dan poin. Semua pulang dengan selamat.','বিপদ খুঁজুন। XP আর পয়েন্ট জিতুন। সবাই নিরাপদে বাড়ি ফিরুক।'],
+n_workers:['{n} workers','{n} pekerja','{n} জন কর্মী'],n_reports_month:['{n} reports this month','{n} laporan bulan ini','এই মাসে {n}টি রিপোর্ট'],
+continue_as:['Continue as {name}','Lanjut sebagai {name}','{name} হিসেবে চালিয়ে যান'],level_n:['Level {n}','Level {n}','লেভেল {n}'],
+switch_worker:['Switch worker','Ganti pekerja','কর্মী বদলান'],login_other:['Log in as someone else','Masuk sebagai orang lain','অন্য কেউ হিসেবে লগ ইন করুন'],
+worker:['Worker','Pekerja','কর্মী'],worker_sub:['Log in or register with your name, company and PIN','Masuk atau daftar dengan nama, perusahaan dan PIN','নাম, কোম্পানি ও পিন দিয়ে লগ ইন বা নিবন্ধন করুন'],
+admin_ok:['Password needed · Verify reports, manage workers, send blasts','Perlu kata sandi · Cek laporan, kelola pekerja, kirim pengumuman','পাসওয়ার্ড লাগবে · রিপোর্ট যাচাই, কর্মী পরিচালনা, ঘোষণা পাঠানো'],
+admin_no:['Only for HSE admins (editors of this app)','Hanya untuk admin HSE','শুধু HSE অ্যাডমিনদের জন্য'],waiting_n:['{n} waiting','{n} menunggu','{n}টি অপেক্ষায়'],
+visitor_sub:['See the players, leaderboard and HSE news. No login needed.','Lihat pemain, peringkat dan berita HSE. Tanpa login.','খেলোয়াড়, র‍্যাংকিং ও HSE খবর দেখুন। লগ ইন লাগবে না।'],
+logout_device:['Log out {name} on this device','Keluarkan {name} dari ponsel ini','এই ফোন থেকে {name} লগ আউট করুন'],
+login:['Log in','Masuk','লগ ইন'],register:['Register','Daftar','নিবন্ধন'],find_name:['Find your name','Cari nama Anda','আপনার নাম খুঁজুন'],find_ph:['Type your name or company','Ketik nama atau perusahaan','নাম বা কোম্পানি লিখুন'],
+no_match:['No match. Check the spelling, or register.','Tidak ditemukan. Periksa ejaan, atau daftar.','মিল পাওয়া যায়নি। বানান দেখুন, বা নিবন্ধন করুন।'],
+no_workers:['No workers yet. Tap Register to be the first.','Belum ada pekerja. Ketuk Daftar untuk jadi yang pertama.','এখনো কোনো কর্মী নেই। প্রথম হতে নিবন্ধন চাপুন।'],
+enter_pin:['Enter your 4-digit PIN','Masukkan PIN 4 angka','আপনার ৪ সংখ্যার পিন দিন'],too_many:['Too many tries, wait 30 s','Terlalu banyak percobaan, tunggu 30 detik','অনেকবার ভুল, ৩০ সেকেন্ড অপেক্ষা করুন'],
+no_pin:['This worker has no PIN yet. Ask HSE to set one in the Workers list.','Pekerja ini belum punya PIN. Minta HSE untuk membuatnya.','এই কর্মীর এখনো পিন নেই। HSE-কে পিন সেট করতে বলুন।'],
+not_you:['Not you? Choose again','Bukan Anda? Pilih lagi','আপনি নন? আবার বেছে নিন'],wrong_pin:['Wrong PIN. {n} tries left.','PIN salah. Sisa {n} kali.','ভুল পিন। আর {n} বার চেষ্টা করা যাবে।'],
+locked_msg:['Too many wrong tries. Wait 30 seconds.','Terlalu banyak salah. Tunggu 30 detik.','অনেকবার ভুল হয়েছে। ৩০ সেকেন্ড অপেক্ষা করুন।'],
+enter_name:['Enter your name','Masukkan nama Anda','আপনার নাম লিখুন'],enter_co:['Enter your company','Masukkan perusahaan Anda','আপনার কোম্পানির নাম লিখুন'],choose_pin:['Choose a 4-digit PIN','Pilih PIN 4 angka','৪ সংখ্যার একটি পিন বেছে নিন'],pin_mismatch:['PINs don’t match','PIN tidak sama','পিন মিলছে না'],
+starter_note:['Every hero starts in a yellow helmet and orange vest. Earn points to unlock more.','Setiap pahlawan mulai dengan helm kuning dan rompi oranye. Kumpulkan poin untuk membuka yang lain.','সব হিরো হলুদ হেলমেট আর কমলা ভেস্ট দিয়ে শুরু করে। আরও পেতে পয়েন্ট জিতুন।'],
+your_name:['Your name','Nama Anda','আপনার নাম'],company:['Company','Perusahaan','কোম্পানি'],pin4:['4-digit PIN','PIN 4 angka','৪ সংখ্যার পিন'],pin_repeat:['Repeat PIN','Ulangi PIN','পিন আবার দিন'],
+pin_note:['You’ll use your PIN to log in. Don’t share it.','PIN dipakai untuk masuk. Jangan dibagikan.','লগ ইন করতে পিন লাগবে। কাউকে বলবেন না।'],start_quest:['Start quest','Mulai misi','মিশন শুরু করুন'],
+dup:['A worker with this name and company already exists. Log in instead, or ask HSE to reset your PIN.','Pekerja dengan nama dan perusahaan ini sudah ada. Silakan masuk, atau minta HSE mengatur ulang PIN.','এই নাম ও কোম্পানির কর্মী আগেই আছে। লগ ইন করুন, বা HSE-কে পিন বদলে দিতে বলুন।'],
+flag_lb:['Flag (your background)','Bendera (latar Anda)','পতাকা (আপনার ব্যাকগ্রাউন্ড)'],no_flag:['No flag','Tanpa bendera','পতাকা নেই'],uploading:['Uploading…','Mengunggah…','আপলোড হচ্ছে…'],
+my_photo:['My photo','Foto saya','আমার ছবি'],my_photo_change:['My photo · change','Foto saya · ganti','আমার ছবি · বদলান'],use_photo:['Use my photo','Pakai foto saya','আমার ছবি দিন'],own_photo:['Own photo','Foto sendiri','নিজের ছবি'],
+skin:['Skin tone','Warna kulit','গায়ের রং'],face:['Face','Wajah','মুখ'],facial:['Facial features','Ciri wajah','মুখের বৈশিষ্ট্য'],trousers:['Trousers','Celana','প্যান্ট'],shoes:['Safety shoes','Sepatu safety','সেফটি জুতা'],
+f_smile:['Smile','Senyum','হাসি'],f_grin:['Grin','Nyengir','বড় হাসি'],f_focused:['Focused','Fokus','মনোযোগী'],f_wink:['Wink','Kedip','চোখ টিপ'],f_calm:['Calm','Tenang','শান্ত'],
+x_none:['None','Tidak ada','কিছু না'],x_moustache:['Moustache','Kumis','গোঁফ'],x_beard:['Beard','Janggut','দাড়ি'],x_goatee:['Goatee','Janggut dagu','ছাগলদাড়ি'],x_stubble:['Stubble','Brewok tipis','খোঁচা দাড়ি'],x_glasses:['Glasses','Kacamata','চশমা'],
+pending_review:['Pending HSE review','Menunggu cek HSE','HSE যাচাইয়ের অপেক্ষায়'],verified:['Verified','Terverifikasi','যাচাই হয়েছে'],rejected:['Rejected','Ditolak','বাতিল'],
+xp_to_level:['{n} XP to Level {l}','{n} XP lagi ke Level {l}','লেভেল {l} হতে আরও {n} XP'],xp_to_rank:['{n} XP to {r}','{n} XP lagi ke {r}','{r} হতে আরও {n} XP'],top_rank:['Top rank reached','Peringkat tertinggi tercapai','সর্বোচ্চ র‍্যাংকে পৌঁছেছেন'],
+pts_spend:['Points to spend','Poin untuk belanja','খরচের পয়েন্ট'],total_xp:['Total XP','Total XP','মোট XP'],this_month:['This month','Bulan ini','এই মাসে'],waiting_hse:['Waiting for HSE','Menunggu HSE','HSE-এর অপেক্ষায়'],
+hse_feedback:['HSE feedback','Masukan HSE','HSE-এর মতামত'],why_rejected:['Why it was rejected:','Alasan ditolak:','কেন বাতিল হয়েছে:'],hse_says:['HSE says:','Kata HSE:','HSE বলছে:'],quest_log:['Quest log','Catatan misi','মিশনের তালিকা'],
+no_photo:['No photo','Tanpa foto','ছবি নেই'],hse_changed:['HSE changed from {t}','HSE mengubah dari {t}','HSE বদলেছে ({t} থেকে)'],why:['Why:','Alasan:','কারণ:'],
+no_quests:['No quests yet. Your first report shows up here.','Belum ada misi. Laporan pertama Anda muncul di sini.','এখনো কোনো মিশন নেই। প্রথম রিপোর্ট এখানে দেখাবে।'],logout:['Log out','Keluar','লগ আউট'],
+snap:['1. Snap it','1. Foto','১. ছবি তুলুন'],take_photo:['Take photo','Ambil foto','ছবি তুলুন'],upload:['Upload','Unggah','আপলোড'],
+no_upload:['Photo upload isn’t available for your access level here. You can still send a written report.','Unggah foto tidak tersedia untuk akses Anda. Anda tetap bisa mengirim laporan tertulis.','আপনার অ্যাক্সেসে ছবি আপলোড করা যাবে না। লিখে রিপোর্ট পাঠাতে পারবেন।'],
+explain:['Explain the photo','Jelaskan foto','ছবিটি বুঝিয়ে লিখুন'],explain_ph:['What does the photo show?','Apa yang terlihat di foto?','ছবিতে কী দেখা যাচ্ছে?'],what_saw:['2. What did you see?','2. Apa yang Anda lihat?','২. আপনি কী দেখেছেন?'],
+fixed_lb:['I corrected or secured this safely on the spot (+{n} bonus)','Saya sudah memperbaiki atau mengamankan ini dengan aman di tempat (+{n} bonus)','আমি জায়গাতেই নিরাপদে ঠিক বা সুরক্ষিত করেছি (+{n} বোনাস)'],
+fixed_note:['Only fix what you are trained and authorised to handle.','Hanya perbaiki yang Anda sudah dilatih dan diizinkan.','শুধু সেটাই ঠিক করুন যার প্রশিক্ষণ ও অনুমতি আপনার আছে।'],
+where:['3. Where?','3. Di mana?','৩. কোথায়?'],where_ph:['Where is the location?','Di mana lokasinya?','জায়গাটা কোথায়?'],
+earn_note:['You earn XP and points when you submit. If HSE rejects the report, they are taken back and you’ll see why.','Anda dapat XP dan poin saat mengirim. Jika HSE menolak, XP dan poin ditarik kembali dan Anda akan melihat alasannya.','পাঠালেই XP আর পয়েন্ট পাবেন। HSE বাতিল করলে সেগুলো ফেরত যাবে, আর কারণ দেখতে পাবেন।'],
+add_photo:['Add a photo','Tambah foto','ছবি যোগ করুন'],type_loc:['Type the location','Ketik lokasi','জায়গার নাম লিখুন'],pick_saw:['Pick what you saw','Pilih yang Anda lihat','কী দেখেছেন বেছে নিন'],sending:['Sending…','Mengirim…','পাঠানো হচ্ছে…'],
+submit:['Submit · +{n} XP +{n} pts','Kirim · +{n} XP +{n} poin','পাঠান · +{n} XP +{n} পয়েন্ট'],pts:['pts','poin','পয়েন্ট'],
+t_good:['Good Observation','Pengamatan Baik','ভালো পর্যবেক্ষণ'],e_good:['Safe behaviour or clean area','Perilaku aman atau area bersih','নিরাপদ আচরণ বা পরিষ্কার জায়গা'],s_good:['Good','Baik','ভালো'],
+t_minor:['UA / UC','UA / UC','UA / UC'],e_minor:['Non human issue','Bukan masalah manusia (kondisi)','মানুষ-সংক্রান্ত নয় (অবস্থা)'],s_minor:['UA/UC','UA/UC','UA/UC'],
+t_moderate:['Personnel Safety','Keselamatan Personel','কর্মীর নিরাপত্তা'],e_moderate:['Human issue','Masalah manusia','মানুষ-সংক্রান্ত সমস্যা'],s_moderate:['Personnel','Personel','কর্মী'],
+r_Rookie:['Rookie','Pemula','নবীন'],'r_Safety Scout':['Safety Scout','Pengintai Keselamatan','সেফটি স্কাউট'],'r_Hazard Hunter':['Hazard Hunter','Pemburu Bahaya','বিপদ শিকারি'],'r_Site Legend':['Site Legend','Legenda Proyek','সাইট কিংবদন্তি'],
+urgent_hse:['Urgent from HSE','Penting dari HSE','HSE থেকে জরুরি'],from_hse:['From HSE','Dari HSE','HSE থেকে'],got_it:['Got it','Mengerti','বুঝেছি'],no_blasts:['No messages from HSE yet.','Belum ada pesan dari HSE.','HSE থেকে এখনো কোনো বার্তা নেই।'],
+pinned:['Pinned','Disematkan','পিন করা'],workers_earn:['Workers earn +{n} pts for reading this','Pekerja dapat +{n} poin karena membaca ini','এটি পড়লে কর্মীরা +{n} পয়েন্ট পায়'],
+read_earned:['Read · +{n} pts earned','Sudah dibaca · +{n} poin didapat','পড়া হয়েছে · +{n} পয়েন্ট পেয়েছেন'],read:['Read','Sudah dibaca','পড়া হয়েছে'],read_this:['I’ve read this','Saya sudah membaca','আমি পড়েছি'],read_this_pts:['I’ve read this · +{n} pts','Saya sudah membaca · +{n} poin','আমি পড়েছি · +{n} পয়েন্ট'],
+no_news:['No news posted yet.','Belum ada berita.','এখনো কোনো খবর নেই।'],site_news:['Site news','Berita proyek','সাইটের খবর'],blasts:['Blasts','Pengumuman','ঘোষণা'],hse_blasts:['HSE blasts','Pengumuman HSE','HSE ঘোষণা'],
+c_toolbox:['Toolbox talk','Toolbox talk','টুলবক্স টক'],c_alert:['Safety alert','Peringatan keselamatan','নিরাপত্তা সতর্কতা'],c_campaign:['Campaign','Kampanye','ক্যাম্পেইন'],c_site:['Site news','Berita proyek','সাইটের খবর'],
+monthly:['Monthly','Bulanan','মাসিক'],yearly:['Yearly','Tahunan','বার্ষিক'],year_n:['Year {n}','Tahun {n}','{n} সাল'],you_are:['You are #{n}','Anda #{n}','আপনি #{n}'],you_no_xp:['You: no XP yet','Anda: belum ada XP','আপনি: এখনো XP নেই'],with_xp:['{n} with XP','{n} punya XP','{n} জনের XP আছে'],you:['You','Anda','আপনি'],
+free_style:['Free to change any time.','Gratis, bisa diganti kapan saja.','যেকোনো সময় বিনামূল্যে বদলান।'],wearing:['Wearing','Dipakai','পরা আছে'],owned:['Owned','Dimiliki','কেনা আছে'],
+glow_desc:['The final upgrade. Everything you wear glows, on your hero page and on the leaderboard.','Upgrade terakhir. Semua yang Anda pakai bersinar, di halaman pahlawan dan peringkat.','শেষ আপগ্রেড। আপনার সব পোশাক জ্বলজ্বল করবে, হিরো পেজে ও র‍্যাংকিংয়ে।'],
+glow_off:['Turn glow off','Matikan cahaya','আলো বন্ধ করুন'],glow_on:['Turn glow on','Nyalakan cahaya','আলো চালু করুন'],wearing_now:['Wearing now','Sedang dipakai','এখন পরা আছে'],wear_it:['Wear it','Pakai','পরুন'],
+need_more:['Need {n} more pts','Perlu {n} poin lagi','আরও {n} পয়েন্ট লাগবে'],earn_hint:['Earn points by reporting and reading HSE news.','Dapatkan poin dengan melapor dan membaca berita HSE.','রিপোর্ট করে ও HSE খবর পড়ে পয়েন্ট জিতুন।'],
+tap_confirm:['Tap again to confirm','Ketuk lagi untuk konfirmasi','নিশ্চিত করতে আবার চাপুন'],buy_wear:['Buy & wear · {n} pts','Beli & pakai · {n} poin','কিনে পরুন · {n} পয়েন্ট'],
+helmets:['Helmets','Helm','হেলমেট'],vests:['Vests','Rompi','ভেস্ট'],glow:['Glow','Cahaya','আলো'],style:['Style','Gaya','স্টাইল'],
+'i_h-yellow':['Classic Yellow','Kuning Klasik','ক্লাসিক হলুদ'],'i_h-blue':['Steel Blue','Biru Baja','স্টিল নীল'],'i_h-green':['Safety Green','Hijau Safety','সেফটি সবুজ'],'i_h-red':['Fire Red','Merah Api','আগুন লাল'],'i_h-white':['Supervisor White','Putih Supervisor','সুপারভাইজার সাদা'],'i_h-black':['Night Black','Hitam Malam','রাতের কালো'],'i_h-chrome':['Chrome','Krom','ক্রোম'],'i_h-gold':['Diamond','Berlian','হীরা'],
+'i_v-orange':['Classic Orange','Oranye Klasik','ক্লাসিক কমলা'],'i_v-lime':['Lime','Hijau Limau','লেবু সবুজ'],'i_v-yellow':['Hi-vis Yellow','Kuning Hi-vis','হাই-ভিস হলুদ'],'i_v-blue':['Marshal Blue','Biru Marshal','মার্শাল নীল'],'i_v-diamond':['Diamond','Berlian','হীরা'],'i_v-gold':['Gold','Emas','সোনালি'],i_glow:['Legend Glow','Cahaya Legenda','কিংবদন্তি আলো'],
+no_players:['No players registered yet.','Belum ada pemain terdaftar.','এখনো কোনো খেলোয়াড় নিবন্ধিত হয়নি।'],meet_crew:['Meet the crew','Kenali tim','দলের সাথে পরিচিত হন'],rank:['Rank','Peringkat','র‍্যাংক'],flag:['Flag','Bendera','পতাকা'],
+prev:['‹ Prev','‹ Sebelumnya','‹ আগের'],next:['Next ›','Berikutnya ›','পরের ›'],swipe:['Swipe to browse','Geser untuk melihat','দেখতে সোয়াইপ করুন'],
+notifications:['Notifications','Notifikasi','নোটিফিকেশন'],unread_hse:['Unread from HSE','Belum dibaca dari HSE','HSE থেকে না-পড়া'],reviewed:['Your reviewed reports','Laporan Anda yang sudah dicek','আপনার যাচাই হওয়া রিপোর্ট'],no_reviews:['No reviews yet.','Belum ada yang dicek.','এখনো কোনো যাচাই হয়নি।'],
+rep_verified:['Report verified','Laporan terverifikasi','রিপোর্ট যাচাই হয়েছে'],rep_rejected:['Report rejected','Laporan ditolak','রিপোর্ট বাতিল হয়েছে'],
+confirmed_pts:['+{n} XP · +{n} pts confirmed','+{n} XP · +{n} poin dikonfirmasi','+{n} XP · +{n} পয়েন্ট নিশ্চিত'],minus_pts:['−{n} XP · −{n} pts','−{n} XP · −{n} poin','−{n} XP · −{n} পয়েন্ট'],
+your_report:['Your report: “{note}” at {zone}','Laporan Anda: “{note}” di {zone}','আপনার রিপোর্ট: “{note}”, স্থান: {zone}'],cat_changed:['HSE changed the category from {a} to {b}.','HSE mengubah kategori dari {a} ke {b}.','HSE ক্যাটাগরি {a} থেকে {b} করেছে।'],
+why_hse_rejected:['Why HSE rejected it:','Alasan HSE menolak:','HSE কেন বাতিল করেছে:'],learn:['Learn from it and try again. Clear photos and the right category get approved.','Belajar dari ini dan coba lagi. Foto yang jelas dan kategori yang tepat akan disetujui.','এখান থেকে শিখুন, আবার চেষ্টা করুন। পরিষ্কার ছবি আর সঠিক ক্যাটাগরি হলে অনুমোদন পাবেন।'],
+nice:['Nice!','Mantap!','দারুণ!'],learn_btn:['Got it, I’ll learn from this','Mengerti, saya akan belajar','বুঝেছি, শিখে নেব'],msg_hse:['Message from HSE','Pesan dari HSE','HSE-এর বার্তা'],read_later:['Read later','Baca nanti','পরে পড়ব'],
+welcome_back:['Welcome back, {name}!','Selamat datang kembali, {name}!','আবার স্বাগতম, {name}!'],stay_safe:['Stay safe out there','Tetap aman di lapangan','কাজে নিরাপদ থাকুন'],welcome:['Welcome, {name}!','Selamat datang, {name}!','স্বাগতম, {name}!'],
+first_report:['Your first report earns XP and points.','Laporan pertama Anda dapat XP dan poin.','প্রথম রিপোর্টেই XP আর পয়েন্ট পাবেন।'],logged_out:['Logged out','Sudah keluar','লগ আউট হয়েছে'],see_you:['See you on site','Sampai jumpa di proyek','সাইটে দেখা হবে'],
+sent_hse:['Sent to HSE for verification','Dikirim ke HSE untuk dicek','যাচাইয়ের জন্য HSE-তে পাঠানো হয়েছে'],marked_read:['Marked as read','Ditandai sudah dibaca','পড়া হয়েছে'],thanks_learning:['Thanks for learning about safety','Terima kasih sudah belajar keselamatan','নিরাপত্তা নিয়ে শেখার জন্য ধন্যবাদ'],
+looking_sharp:['Looking sharp!','Keren!','দারুণ লাগছে!'],equipped:['{item} equipped','{item} dipakai','{item} পরা হয়েছে'],legend_unlocked:['LEGEND UNLOCKED','LEGENDA TERBUKA','কিংবদন্তি আনলক!'],all_glows:['Everything you wear now glows','Semua yang Anda pakai kini bersinar','আপনার সব পোশাক এখন জ্বলজ্বল করছে'],
+unlocked:['Unlocked: {item}','Terbuka: {item}','আনলক: {item}'],now_wearing:['Now wearing it','Sekarang dipakai','এখন পরে আছেন'],level_up:['Level up! Level {n}','Naik level! Level {n}','লেভেল আপ! লেভেল {n}'],
+bg_set:['Background photo set','Foto latar dipasang','ব্যাকগ্রাউন্ড ছবি সেট হয়েছে'],bg_set_sub:['It shows behind your hero','Tampil di belakang pahlawan Anda','এটি আপনার হিরোর পেছনে দেখাবে'],bg_fail:['Photo couldn’t be uploaded','Foto gagal diunggah','ছবি আপলোড করা যায়নি'],
+cant_save:['Couldn’t save','Gagal menyimpan','সেভ করা যায়নি'],check_conn:['Check your connection and try again.','Periksa koneksi dan coba lagi.','ইন্টারনেট দেখে আবার চেষ্টা করুন।'],
+report_not_sent:['Your report wasn’t sent. Check your connection and try again.','Laporan belum terkirim. Periksa koneksi dan coba lagi.','রিপোর্ট পাঠানো হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'],
+img_bad:['That image could not be read','Gambar tidak bisa dibaca','ছবিটি পড়া যায়নি'],img_try:['Try a JPG or PNG.','Coba JPG atau PNG.','JPG বা PNG দিয়ে চেষ্টা করুন।'],
+look_fail:['Couldn’t save your look','Gagal menyimpan tampilan','আপনার লুক সেভ করা যায়নি'],try_later:['Try again in a moment.','Coba lagi sebentar.','একটু পরে আবার চেষ্টা করুন।'],
+loading:['Loading your site…','Memuat…','লোড হচ্ছে…'],slow:['Still connecting. The site data can’t be reached yet.','Masih menghubungkan. Data belum bisa diakses.','এখনো সংযোগ হচ্ছে। ডেটা পাওয়া যাচ্ছে না।'],
+just_now:['just now','baru saja','এইমাত্র'],ago_m:['{n}m ago','{n} mnt lalu','{n} মিনিট আগে'],ago_h:['{n}h ago','{n} jam lalu','{n} ঘণ্টা আগে'],ago_d:['{n}d ago','{n} hari lalu','{n} দিন আগে'],
+fl_bd:['Bangladesh','Bangladesh','বাংলাদেশ'],fl_kh:['Cambodia','Kamboja','কম্বোডিয়া'],fl_in:['India','India','ভারত'],fl_id:['Indonesia','Indonesia','ইন্দোনেশিয়া'],fl_my:['Malaysia','Malaysia','মালয়েশিয়া'],fl_mm:['Myanmar','Myanmar','মিয়ানমার'],fl_pk:['Pakistan','Pakistan','পাকিস্তান'],fl_ph:['Philippines','Filipina','ফিলিপাইন'],fl_sg:['Singapore','Singapura','সিঙ্গাপুর'],fl_th:['Thailand','Thailand','থাইল্যান্ড'],fl_vn:['Vietnam','Vietnam','ভিয়েতনাম']
+};
+const LG=()=>S.view==='admin'?'en':(S.lang||'en');
+const LOC=()=>({en:'en-GB',id:'id-ID',bn:'bn-BD'})[LG()]||'en-GB';
+function T(k,v){const row=I18N[k];let s=row?(row[['en','id','bn'].indexOf(LG())]||row[0]):k;if(v)s=s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');return s}
+const langBar=()=>`<div class="langs" role="group" aria-label="Language">${LANGS.map(([k,n])=>`<button data-act="lang" data-id="${k}" aria-pressed="${(S.lang||'en')===k}" lang="${k}">${n}</button>`).join('')}</div>`;
+
+/* ---------- state ---------- */
+const S={db:null,user:null,assets:null,me:null,admin:false,ok:{},players:{},reports:[],dec:{},blasts:[],news:[],reads:{},
+  assets:true,pinsAll:{},token:null,atoken:null,view:'home',lang:store.get('rq2.lang','en'),pid:null,tab:'hero',atab:'queue',vtab:'vplayers',adminOk:false,sec:null,pins:{},cracking:{},auth:'login',sub:{news:'feed',board:'month',shop:'helmet'},
+  form:{},photo:null,newsPhoto:null,draft:{...DEFAULT_LOOK},pick:null,editW:null,
+  sel:null,confirm:null,dismissed:new Set(),openReject:null,busy:false,slow:false,lastLv:null,inbox:false,fails:0,lockUntil:0,err:''};
+let seen=[];
+const ready=()=>S.ok.players&&S.ok.reports&&S.ok.dec;
+const myP=()=>S.pid?S.players[S.pid]:null;
+
+function computeAll(){
+  const out={};
+  const now=new Date(),mk=mkey(now),yk=String(now.getFullYear());
+  for(const r of S.reports){
+    const o=out[r.uid]||(out[r.uid]={xp:0,pend:0,ver:0,rej:0,m:0,y:0,last:0});
+    o.last=Math.max(o.last,r.at||0);
+    const d=S.dec[r.id];if(d&&d.status==='rejected'){o.rej++;continue}
+    const t=d?d.tier:r.tier,f=d?d.fixed:r.fixed,a=award(t,f);
+    o.xp+=a;if(!d){o.pend+=a;o.pc=(o.pc||0)+1}else o.ver++;
+    const k=mkey(r.at||0);if(k===mk)o.m+=a;if(k.startsWith(yk))o.y+=a;
+  }
+  return out;
+}
+function pointsOf(pid,st){
+  let p=(st[pid]||{xp:0}).xp;
+  const rd=S.reads[pid]||{};for(const n of S.news)if(rd['n:'+n.id])p+=newsPts(n);
+  const pl=S.players[pid];for(const id of (pl&&pl.owned)||[])if(ITEM[id])p-=ITEM[id].cost;
+  return p;
+}
+const myPoints=st=>pointsOf(S.pid,st);
+const newsPts=n=>Math.min(30,Math.max(0,Math.round(+n.points||0)));
+const unreadNews=()=>{const rd=S.reads[S.pid]||{};return S.news.filter(n=>!n.archived&&!rd['n:'+n.id])};
+const unreadBlasts=()=>{const rd=S.reads[S.pid]||{};return S.blasts.filter(b=>!b.archived&&!rd[b.id])};
+const myDecided=()=>S.reports.filter(r=>r.uid===S.pid&&S.dec[r.id]);
+const unseenDec=()=>myDecided().filter(r=>!seen.includes(r.id)&&(S.dec[r.id].at||0)>Date.now()-14*864e5);
+const pending=()=>S.reports.filter(r=>!S.dec[r.id]);
+
+/* ---------- rendering ---------- */
+let dirty=false;
+const typing=()=>{const a=document.activeElement;return a&&$('main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='file'&&a.type!=='checkbox'};
+function render(force){
+  const st=computeAll();S._st=st;
+  renderChrome(st);renderModal(st);
+  if(!force&&typing()){dirty=true;return}
+  const c0=$('car'),sl=c0?c0.scrollLeft:null;
+  dirty=false;$('main').innerHTML=screen(st);
+  if(sl!=null&&$('car')){$('car').scrollLeft=sl;carSync()}
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!typing())render(true)},450));
+function refresh(){
+  const tmp=document.createElement('div');tmp.innerHTML=screen(S._st||computeAll());
+  for(const el of $('main').querySelectorAll('[data-live]')){const n=tmp.querySelector('#'+CSS.escape(el.id));if(n&&n.innerHTML!==el.innerHTML)el.innerHTML=n.innerHTML}
+}
+
+function renderChrome(st){
+  const me=myP(),pv=S.view==='player'&&me,av=S.view==='admin'&&S.adminOk;
+  $('home').hidden=S.view==='home';
+  $('offl').hidden=!S.offline||!ready();
+  $('htag').innerHTML=av?`<span class="chip" style="background:var(--ro);font-size:12px">HSE Admin</span>`:S.view==='visitor'?`<span class="chip" style="background:var(--sk);font-size:12px">${T('visitor')}</span>`:'';
+  $('hpts').innerHTML=pv?`<span class="pts" aria-label="${T('points')}">${coin(20)}${myPoints(st)}</span>`:'';
+  const n=pv?unreadBlasts().length+unseenDec().length:0;
+  $('bell').innerHTML=ic('bell')+(n?`<i>${n>9?'9+':n}</i>`:'');
+  $('bell').hidden=!pv;
+  let tabs=[],cur='',act='tab',dot={};
+  if(pv){tabs=[['hero',T('nav_hero'),'shield'],['report',T('nav_report'),'plus'],['news',T('nav_news'),'news'],['board',T('nav_board'),'trophy'],['shop',T('nav_shop'),'shirt']];cur=S.tab;dot={news:unreadBlasts().length+unreadNews().length>0,hero:unseenDec().length>0}}
+  if(av){tabs=[['queue','Verify','check'],['workers','Workers','users'],['rank','Ranking','trophy'],['blast','Blast','mega'],['anews','News','news']];cur=S.atab;act='atab';dot={queue:pending().length>0}}
+  if(S.view==='visitor'){tabs=[['vplayers',T('nav_players'),'users'],['vboard',T('nav_board'),'trophy'],['vnews',T('nav_news'),'news']];cur=S.vtab;act='vtab'}
+  $('nav').innerHTML=tabs.map(([k,l,i])=>`<button data-act="${act}" data-id="${k}" ${cur===k?'aria-current="page"':''}>${ic(i)}${l}${dot[k]?'<i></i>':''}</button>`).join('');
+  $('nav').hidden=!tabs.length;
+}
+
+function screen(st){
+  if(!API_READY)return `<div class="card pad" style="margin-top:20px"><h2 class="d" style="font-size:24px;margin:0 0 6px">Almost ready</h2><p class="mut" style="margin:0">Paste your Google Apps Script web app URL into <b>API_URL</b> near the bottom of index.html, then upload it to GitHub again.</p></div>`;
+  if(!ready())return `<p class="mut" style="padding:30px 4px">${S.slow?T('slow'):T('loading')}</p>`;
+  if(S.view==='admin')return !S.adminOk?adminGate():({queue,workers,rank:board,blast,anews}[S.atab]||queue)(st);
+  if(S.view==='visitor')return ({vplayers,vboard:board,vnews:news}[S.vtab]||vplayers)(st);
+  if(S.view==='player'){if(!myP())return auth();return ({hero,report,news,board,shop}[S.tab]||hero)(st)}
+  return home(st);
+}
+const sec=(t,r='')=>`<h2 class="sec d">${t}${r}</h2>`;
+const tierChip=t=>TIERS[t]?`<span class="chip" style="background:${TIERS[t].c}">${T('s_'+t)}</span>`:'';
+const rkName=n=>T('r_'+n);const itName=id=>T('i_'+id);
+const seg=(key,opts)=>`<div class="seg" role="group">${opts.map(([k,l,b])=>`<button data-act="sub" data-k="${key}" data-id="${k}" aria-pressed="${S.sub[key]===k}">${l}${b?`<b>${b}</b>`:''}</button>`).join('')}</div>`;
+const pinInput=(id,label)=>`<label class="lb" for="${id}">${label}</label><input class="field pin" id="${id}" data-f="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="${esc(S.form[id])}" placeholder="••••">`;
+
+/* ---------- home ---------- */
+function home(st){
+  const me=myP(),n=Object.keys(S.players).length,mk=mkey(Date.now()),mr=S.reports.filter(r=>mkey(r.at||0)===mk).length;
+  const crew=[{skin:0,face:'grin',helmet:'h-white',vest:'v-lime',pants:'khaki'},{skin:3,face:'smile',facial:'beard',glow:true,helmet:'h-gold',vest:'v-gold'},{skin:2,face:'wink',facial:'glasses',helmet:'h-blue',vest:'v-blue',pants:'grey'}];
+  return `<div class="homehero"><div class="crew">${crew.map((l,i)=>`<div class="c${i}">${avatar(l,{label:'Site worker'})}</div>`).join('')}</div>
+<div class="d" style="font-size:44px;color:var(--am);margin-top:6px">Report Quest</div><p style="margin:6px 0 0;font-weight:700;color:#cbd5e1">${T('tagline')}</p>
+<div class="row sm b" style="justify-content:center;gap:14px;margin-top:10px;color:#7dd3fc"><span>${T('n_workers',{n})}</span><span>${T('n_reports_month',{n:mr})}</span></div>${langBar()}</div>
+${me?`<button class="card homecard" data-act="go" data-id="player" style="border-color:var(--am)"><span style="width:62px;flex:none">${avatar(lookOf(me),{head:1,label:me.name})}</span><span style="flex:1"><span class="d" style="font-size:24px;display:block">${T('continue_as',{name:esc(me.name)})}</span><span class="sm mut b">${esc(coOf(me))} · ${T('level_n',{n:lvl((st[S.pid]||{}).xp||0)})}</span></span>${ic('zap')}</button>`:''}
+<button class="card homecard" data-act="${me?'switchW':'go'}" data-id="player"><span class="hicon" style="background:#fbbf24">${ic('shield',30)}</span><span style="flex:1"><span class="d" style="font-size:24px;display:block">${me?T('switch_worker'):T('worker')}</span><span class="sm mut b">${me?T('login_other'):T('worker_sub')}</span></span></button>
+<button class="card homecard" data-act="go" data-id="admin"><span class="hicon" style="background:#fb7185">${ic('check',30)}</span><span style="flex:1"><span class="d" style="font-size:24px;display:block">HSE Admin</span><span class="sm mut b">${true?`${T('admin_ok')}${pending().length?` · ${T('waiting_n',{n:pending().length})}`:''}`:T('admin_no')}</span></span></button>
+<button class="card homecard" data-act="go" data-id="visitor"><span class="hicon" style="background:#38bdf8">${ic('users',30)}</span><span style="flex:1"><span class="d" style="font-size:24px;display:block">${T('visitor')}</span><span class="sm mut b">${T('visitor_sub')}</span></span></button>
+${me?`<button class="ghost" style="width:100%;margin-top:14px;border:0;color:var(--mut)" data-act="logout">${ic('out',16)} ${T('logout_device',{name:esc(me.name)})}</button>`:''}`;
+}
+
+/* ---------- login / register ---------- */
+function stylePick(L,act){
+  return `<label class="lb">${T('flag_lb')}</label><div class="flags">${Object.keys(FLAGS).map(k=>[k,flagName(k)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<button data-act="${act}" data-k="flag" data-id="${k}" aria-pressed="${L.flag===k}">${flagSvg(k)}<span>${n}</span></button>`).join('')}<button data-act="${act}" data-k="flag" data-id="none" aria-pressed="${L.flag==='none'}"><span class="fsw none"></span><span>${T('no_flag')}</span></button>${S.assets?`<label class="fup" aria-pressed="${L.flag==='photo'}">${L.bgLocal||L.bgPhoto?`<img class="fsw" src="${L.bgLocal||blob(L.bgPhoto)}" alt="">`:`<span class="fsw none fcam">${ic('cam',22)}</span>`}<span>${S.upBg?T('uploading'):L.bgLocal||L.bgPhoto?T('my_photo_change'):T('my_photo')}</span><input type="file" accept="image/*" data-file="bg" data-k="${act}" ${S.upBg?'disabled':''}></label>${L.bgPhoto&&L.flag!=='photo'?`<button data-act="${act}" data-k="flag" data-id="photo" aria-pressed="false"><img class="fsw" src="${blob(L.bgPhoto)}" alt=""><span>${T('use_photo')}</span></button>`:''}`:''}</div>
+<label class="lb">${T('skin')}</label><div class="sw">${SKIN.map((c,i)=>`<button data-act="${act}" data-k="skin" data-id="${i}" style="background:${c}" aria-label="Skin tone ${i+1}" aria-pressed="${L.skin===i}"></button>`).join('')}</div>
+<label class="lb">${T('face')}</label><div class="faces">${FACES.map(([k])=>[k,T('f_'+k)]).map(([k,n])=>`<button data-act="${act}" data-k="face" data-id="${k}" aria-pressed="${L.face===k}">${avatar({...L,face:k,glow:false},{head:1,label:n})}${n}</button>`).join('')}</div>
+<label class="lb">${T('facial')}</label><div class="faces">${FACIAL.map(([k])=>[k,T('x_'+k)]).map(([k,n])=>`<button data-act="${act}" data-k="facial" data-id="${k}" aria-pressed="${L.facial===k}">${avatar({...L,facial:k,glow:false},{head:1,label:n})}${n}</button>`).join('')}</div>
+<label class="lb">${T('trousers')}</label><div class="sw">${Object.entries(PANTS).map(([k,c])=>`<button data-act="${act}" data-k="pants" data-id="${k}" style="background:${c}" aria-label="${k} trousers" aria-pressed="${L.pants===k}"></button>`).join('')}</div>
+<label class="lb">${T('shoes')}</label><div class="sw">${Object.entries(SHOES).map(([k,c])=>`<button data-act="${act}" data-k="shoes" data-id="${k}" style="background:${c}" aria-label="${k} safety shoes" aria-pressed="${L.shoes===k}"></button>`).join('')}</div>`;
+}
+const authSeg=()=>`<div class="seg" role="group"><button data-act="auth" data-id="login" aria-pressed="${S.auth==='login'}">${T('login')}</button><button data-act="auth" data-id="register" aria-pressed="${S.auth==='register'}">${T('register')}</button></div>${langBar()}`;
+function auth(){
+  if(S.auth==='register')return register();
+  const f=S.form,q=(f.lSearch||'').trim().toLowerCase(),sel=S.pick&&S.players[S.pick];
+  const list=Object.entries(S.players).filter(([id,p])=>!q||String(p.name).toLowerCase().includes(q)||coOf(p).toLowerCase().includes(q)).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name))).slice(0,30);
+  const locked=Date.now()<S.lockUntil;
+  if(sel)return `${authSeg()}<div class="card pad" style="margin-top:14px;text-align:center"><div style="width:110px;margin:0 auto">${avatar(lookOf(sel),{head:1,label:sel.name})}</div><div class="d" style="font-size:28px">${esc(sel.name)}</div><div class="sm b mut">${esc(coOf(sel))}</div>
+${sel.hasPin?`${pinInput('lPin',T('enter_pin'))}
+<div id="liveLogin" data-live>${S.err?`<p class="sm b" role="alert" style="color:#fda4af;margin:8px 0 0">${esc(S.err)}</p>`:''}<button class="btn" style="margin-top:12px" data-act="login" ${pinOk(f.lPin)&&!locked&&!S.busy?'':'disabled'}>${ic('lock')}${locked?T('too_many'):T('login')}</button></div>`:
+`<p class="why" style="text-align:left">${T('no_pin')}</p>`}
+<button class="ghost" style="width:100%;margin-top:10px;border:0;color:var(--mut)" data-act="unpick">${T('not_you')}</button></div>`;
+  return `${authSeg()}<label class="lb" for="lSearch">${T('find_name')}</label><div style="position:relative"><input class="field" id="lSearch" data-f="lSearch" value="${esc(f.lSearch)}" placeholder="${T('find_ph')}" autocomplete="off" style="padding-left:40px"><span style="position:absolute;left:12px;top:14px;color:var(--mut)">${ic('search',18)}</span></div>
+<ul class="list" id="liveList" data-live style="margin-top:10px">${list.length?list.map(([id,p])=>`<li><button class="card wrow" data-act="pickW" data-id="${esc(id)}">${fhead(lookOf(p),p.name)}<span style="flex:1;text-align:left"><span class="b" style="display:block">${esc(p.name)}</span><span class="sm mut b">${esc(coOf(p))}</span></span>${ic('lock',18)}</button></li>`).join(''):`<li class="card empty">${Object.keys(S.players).length?T('no_match'):T('no_workers')}</li>`}</ul>`;
+}
+function register(){
+  const f=S.form,name=(f.rName||'').trim(),co=(f.rCo||'').trim(),p1=f.pin1||'',p2=f.pin2||'';
+  const miss=!name?T('enter_name'):!co?T('enter_co'):!pinOk(p1)?T('choose_pin'):p1!==p2?T('pin_mismatch'):null;
+  return `${authSeg()}<div class="stage" style="margin-top:12px">${flagBg(S.draft)}${avatar(S.draft,{label:'Your new hero'})}</div>
+<p class="sm mut" style="margin:6px 0 0;text-align:center">${T('starter_note')}</p>
+<label class="lb" for="rName">${T('your_name')}</label><input class="field" id="rName" data-f="rName" maxlength="30" value="${esc(f.rName)}" placeholder="e.g. Ahmad Faiz" autocomplete="off">
+<label class="lb" for="rCo">${T('company')}</label><input class="field up" id="rCo" data-f="rCo" maxlength="40" value="${esc(f.rCo)}" placeholder="E.G. KUKUH CIVIL SDN BHD" autocomplete="off">
+<div class="grid2"><div>${pinInput('pin1',T('pin4'))}</div><div>${pinInput('pin2',T('pin_repeat'))}</div></div>
+<p class="sm mut" style="margin:6px 0 0">${T('pin_note')}</p>
+${stylePick(S.draft,'draft')}
+<div class="stick" id="liveReg" data-live>${S.err?`<p class="sm b" role="alert" style="color:#fda4af;margin:0 0 8px">${esc(S.err)}</p>`:''}<button class="btn" data-act="registerGo" ${miss||S.busy?'disabled':''}>${ic('zap')}${miss||T('start_quest')}</button></div>`;
+}
+
+/* ---------- player: hero ---------- */
+function statusChip(r){
+  const d=S.dec[r.id];
+  if(!d)return `<span class="st" style="border-color:#fbbf24;color:#fcd34d">${ic('clock',12)}${T('pending_review')}</span>`;
+  return d.status==='verified'?`<span class="st" style="border-color:#34d399;color:#6ee7b7">${ic('tick',12)}${T('verified')}</span>`:`<span class="st" style="border-color:#fb7185;color:#fda4af">${ic('x',12)}${T('rejected')}</span>`;
+}
+function hero(st){
+  const me=myP(),L=lookOf(me),s=st[S.pid]||{xp:0,pend:0,m:0,y:0},xp=s.xp,into=xp%100,R=rank(xp),nx=RANKS.find(r=>r.lv>lvl(xp));
+  const mine=S.reports.filter(r=>r.uid===S.pid).sort((a,b)=>b.at-a.at);
+  const fb=mine.filter(r=>S.dec[r.id]&&(S.dec[r.id].status==='rejected'||S.dec[r.id].note)).slice(0,3);
+  return `<section class="card hero" style="margin-top:10px"><div class="row"><div class="av fbox">${flagBg(L)}${avatar(L,{label:me.name})}</div>
+<div><div class="d name ${L.glow?'glowtxt':''}">${esc(me.name)}</div><div class="sm b" style="color:#cbd5e1;margin-top:4px">${esc(coOf(me))}</div>
+<div class="d" style="font-size:22px;margin-top:10px">${T('level_n',{n:lvl(xp)})}</div><div class="d" style="font-size:18px;color:var(--am)">${rkName(R.name)}</div></div></div>
+<div class="row" style="justify-content:space-between;margin-top:10px"><span class="sm b">${into}/100 XP</span><span class="sm mut">${T('xp_to_level',{n:100-into,l:lvl(xp)+1})}</span></div>
+<div class="xp" role="progressbar" aria-valuenow="${into}" aria-valuemin="0" aria-valuemax="100" aria-label="XP to next level"><div style="width:${into}%"></div></div>
+<ol class="ranks">${RANKS.map(r=>`<li class="${lvl(xp)>=r.lv?'on':''}">${rkName(r.name)}<br>Lv ${r.lv}</li>`).join('')}</ol>
+${nx?`<p class="sm mut" style="margin:8px 0 0">${T('xp_to_rank',{n:(nx.lv-1)*100-xp,r:rkName(nx.name)})}</p>`:`<p class="sm glowtxt b" style="margin:8px 0 0">${T('top_rank')}</p>`}</section>
+<div class="grid2" style="margin-top:10px">
+<div class="stat" style="border-color:var(--am);background:#451a03"><small style="color:#fcd34d">${T('pts_spend')}</small><div class="d">${myPoints(st)}</div></div>
+<div class="stat" style="border-color:var(--em);background:#022c22"><small style="color:#6ee7b7">${T('total_xp')}</small><div class="d">${xp}</div></div>
+<div class="stat" style="border-color:var(--sk)"><small style="color:#7dd3fc">${T('this_month')}</small><div class="d">${s.m}</div></div>
+<div class="stat" style="border-color:#fbbf24;border-style:dashed"><small style="color:#fcd34d">${T('waiting_hse')}</small><div class="d">${s.pend}</div></div></div>
+<div class="grid2" style="margin-top:10px"><button class="btn" data-act="tab" data-id="report">${ic('zap')}${T('nav_report')}</button><button class="btn s" data-act="tab" data-id="shop">${ic('shirt')}${T('nav_shop')}</button></div>
+${fb.length?sec(T('hse_feedback'))+`<ul class="list">${fb.map(r=>{const d=S.dec[r.id];return `<li class="card pad"><div class="row" style="justify-content:space-between">${statusChip(r)}<span class="sm mut">${ago(d.at||r.at)}</span></div><div class="b" style="margin-top:6px">${esc(r.note||T('t_'+r.tier))}</div>${d.status==='rejected'?`<div class="why"><b>${T('why_rejected')}</b> <span class="pre">${esc(d.reason)}</span></div>`:''}${d.note?`<div class="good"><b>${T('hse_says')}</b> <span class="pre">${esc(d.note)}</span></div>`:''}</li>`}).join('')}</ul>`:''}
+${sec(T('quest_log'))}${mine.length?`<ul class="list">${mine.map(r=>{const d=S.dec[r.id],t=d?d.tier:r.tier,f=d?d.fixed:r.fixed,a=award(t,f),rej=d&&d.status==='rejected';
+return `<li class="card log">${r.photo?`<img src="${blob(r.photo)}" alt="Report photo" loading="lazy">`:`<div class="ph">${T('no_photo')}</div>`}<div style="flex:1"><div class="row" style="justify-content:space-between">${tierChip(t)}<span class="d" style="font-size:18px;${rej?'color:#fda4af;text-decoration:line-through':''}">+${a} XP</span></div>
+<div class="sm b" style="margin-top:3px;overflow-wrap:anywhere">${esc(r.note||T('t_'+r.tier))}</div><div class="sm mut">${esc(r.zone)} · ${ago(r.at)}</div><div style="margin-top:4px">${statusChip(r)}${d&&d.tier!==r.tier?` <span class="sm mut">${T('hse_changed',{t:T('s_'+r.tier)})}</span>`:''}</div>
+${rej?`<div class="why"><b>${T('why')}</b> <span class="pre">${esc(d.reason)}</span></div>`:''}</div></li>`}).join('')}</ul>`:`<p class="card empty">${T('no_quests')}</p>`}
+<button class="ghost" style="width:100%;margin-top:16px" data-act="logout">${ic('out',16)} ${T('logout')}</button>${langBar()}`;
+}
+
+/* ---------- player: report ---------- */
+function report(){
+  const f=S.form,t=f.tier,fx=!!f.fixed&&t&&t!=='good',needPhoto=true;
+  const miss=needPhoto&&!S.photo?T('add_photo'):!(f.note||'').trim()?T('explain'):!t?T('pick_saw'):!(f.zone||'').trim()?T('type_loc'):null;
+  return `${sec(T('snap'))}
+${S.photo?`<div style="position:relative;margin-bottom:8px"><img src="${S.photo.url}" alt="Your photo" class="photo" style="border-radius:16px;border:2px solid var(--sk)"><button data-act="rmPhoto" aria-label="Remove photo" class="xbtn">${ic('x',18)}</button></div>`:''}
+${S.assets?`<div class="grid2"><label class="upl">${ic('cam',20)}${T('take_photo')}<input id="phCam" type="file" accept="image/*" capture="environment" data-file="report"></label><label class="upl">${ic('up',20)}${T('upload')}<input id="phUp" type="file" accept="image/*" data-file="report"></label></div>`:`<p class="card pad sm mut" style="margin:0">${T('no_upload')}</p>`}
+<label class="lb" for="note">${T('explain')}</label><textarea class="field" id="note" data-f="note" maxlength="300" rows="3" placeholder="${T('explain_ph')}">${esc(f.note)}</textarea>
+${sec(T('what_saw'))}<div style="display:grid;gap:8px">${Object.entries(TIERS).map(([k,v])=>{const on=t===k;return `<button class="tier" data-act="tierPick" data-id="${k}" aria-pressed="${on}" style="border-color:${v.c};${on?`background:${v.c};color:#050a14`:''}"><span style="flex:1"><span class="d" style="display:block">${T('t_'+k)}</span><span class="sm b" style="opacity:.8">${T('e_'+k)}</span></span><span class="d" style="font-size:20px;text-align:right;${on?'':`color:${v.c}`}">+${v.xp} XP<br><span style="font-size:14px">+${v.xp} ${T('pts')}</span></span></button>`}).join('')}</div>
+${t&&t!=='good'?`<label class="chk" style="${fx?'border-color:var(--em);background:#022c22':''}"><input id="fixed" type="checkbox" data-f="fixed" ${fx?'checked':''}><span>${T('fixed_lb',{n:FIX})}<span class="sm mut" style="display:block;font-weight:500">${T('fixed_note')}</span></span></label>`:''}
+${sec(T('where'))}<input class="field" id="zone" data-f="zone" maxlength="60" value="${esc(f.zone)}" placeholder="${T('where_ph')}">
+<p class="sm mut" style="margin:10px 0 0">${T('earn_note')}</p>
+<div class="stick" id="liveSubmit" data-live><button class="btn" data-act="submit" ${miss||S.busy?'disabled':''}>${ic('zap')}${S.busy?T('sending'):miss||T('submit',{n:award(t,fx)})}</button></div>`;
+}
+
+/* ---------- player: news ---------- */
+function news(){
+  const ro=S.view!=='player',ub=ro?0:unreadBlasts().length,un=ro?0:unreadNews().length,rd=ro?{}:(S.reads[S.pid]||{});
+  let body;
+  if(S.sub.news==='blasts'){
+    const list=S.blasts.filter(b=>!b.archived||rd[b.id]);const ROx=ro;
+    body=list.length?`<ul class="list" style="margin-top:12px">${list.map(b=>{const r=rd[b.id];return `<li class="card pad bl ${b.urgent?'urg':''} ${r||ROx?'':'unread'}"><div class="row" style="justify-content:space-between"><span class="row sm b" style="gap:6px;color:${b.urgent?'#fda4af':'#7dd3fc'}">${ic('mega',16)}${b.urgent?T('urgent_hse'):T('from_hse')}</span><span class="sm mut">${ago(b.at)}</span></div>
+<div class="d" style="font-size:22px;margin-top:6px">${esc(b.title)}</div><p class="pre" style="margin:6px 0 10px">${esc(b.body)}</p>
+${ROx?'':r?`<div class="sm b" style="color:#6ee7b7">${ic('tick',14)} ${T('got_it')}</div>`:`<button class="btn s" data-act="readBlast" data-id="${esc(b.id)}">${ic('tick')}${T('got_it')}</button>`}</li>`}).join('')}</ul>`:`<p class="card empty" style="margin-top:12px">${T('no_blasts')}</p>`;
+  }else{
+    const list=S.news.filter(n=>!n.archived||rd['n:'+n.id]).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.at-a.at);
+    body=list.length?`<ul class="list" style="margin-top:12px">${list.map(n=>{const c=NEWS_CAT[n.cat]||NEWS_CAT.site;return `<li class="card" style="overflow:hidden">${n.photo?`<img class="photo" src="${blob(n.photo)}" alt="" loading="lazy">`:''}<div class="pad"><div class="row" style="justify-content:space-between"><span class="chip" style="background:${c[1]}">${T('c_'+(NEWS_CAT[n.cat]?n.cat:'site'))}</span><span class="sm mut">${n.pinned?T('pinned')+' · ':''}${ago(n.at)}</span></div><div class="d" style="font-size:23px;margin-top:8px">${esc(n.title)}</div><p class="pre" style="margin:6px 0 12px">${esc(n.body)}</p>${(()=>{const pt=newsPts(n),r=rd['n:'+n.id];if(ro)return pt?`<div class="sm b" style="color:#fcd34d">${coin(16)} ${T('workers_earn',{n:pt})}</div>`:'';return r?`<div class="sm b" style="color:#6ee7b7">${ic('tick',14)} ${pt?T('read_earned',{n:pt}):T('read')}</div>`:`<button class="btn g" data-act="readNews" data-id="${esc(n.id)}">${ic('tick')}${pt?T('read_this_pts',{n:pt}):T('read_this')}</button>`})()}</div></li>`}).join('')}</ul>`:`<p class="card empty" style="margin-top:12px">${T('no_news')}</p>`;
+  }
+  return seg('news',ro?[['feed',T('site_news'),''],['blasts',T('hse_blasts'),'']]:[['feed',T('site_news'),un||''],['blasts',T('blasts'),ub||'']])+body;
+}
+
+/* ---------- player: board ---------- */
+function board(st){
+  const key=S.sub.board==='month'?'m':'y';
+  const rows=Object.entries(S.players).map(([id,p])=>({id,p,v:(st[id]||{})[key]||0,xp:(st[id]||{}).xp||0})).sort((a,b)=>b.v-a.v||String(a.p.name).localeCompare(String(b.p.name)));
+  const ME=S.view==='player'?S.pid:null;const pos=r=>r.v?rows.findIndex(x=>x.v===r.v)+1:null,meR=rows.find(r=>r.id===ME),medal=['#ffd21f','#d5deea','#e08a4a'];
+  const now=new Date();
+  return seg('board',[['month',T('monthly'),''],['year',T('yearly'),'']])+sec(S.sub.board==='month'?now.toLocaleString(LOC(),{month:'long',year:'numeric'}):T('year_n',{n:now.getFullYear()}),`<span class="sm b" style="color:#7dd3fc;text-transform:none;font-family:Barlow,system-ui,sans-serif">${ME?(meR&&pos(meR)?T('you_are',{n:pos(meR)}):T('you_no_xp')):T('with_xp',{n:rows.filter(r=>r.v).length})}</span>`)+(S.view==='admin'?`<p class="sm mut" style="margin:-2px 0 10px">Live ranking by verified and pending XP${S.sub.board==='month'?' this month':' this year'}. Clear the Verify queue before you announce winners, so the order is final.</p>`:'')+
+  `<ol class="list lb">${rows.map(r=>{const k=pos(r),c=k&&k<=3?medal[k-1]:'',L=lookOf(r.p);return `<li class="${r.id===ME?'me':''}" style="${c&&r.id!==ME?`border-color:${c}`:''}"><span class="rk d" style="color:${c||'inherit'}">${k??'–'}</span>${fhead(L,r.p.name)}<div style="flex:1"><div class="b ${L.glow?'glowtxt':''}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.p.name)}${r.id===ME?` <span class="chip" style="background:var(--am)">${T('you')}</span>`:''}</div><div class="sm mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(coOf(r.p))} · ${flagName(L.flag)}</div><div class="sm" style="color:#fcd34d">${T('level_n',{n:lvl(r.xp)})} · ${rkName(rank(r.xp).name)}</div></div><div class="xpv"><div class="d">${r.v}</div><span class="sm mut b">XP</span></div></li>`}).join('')}</ol>`;
+}
+
+/* ---------- player: shop ---------- */
+function shop(st){
+  const me=myP(),L=lookOf(me),owned=new Set([...(me.owned||[]),'h-yellow','v-orange']),pts=myPoints(st),cat=S.sub.shop;
+  const sel=S.sel&&ITEM[S.sel]&&ITEM[S.sel].k===cat?ITEM[S.sel]:null;
+  const prev={...L};if(sel){if(cat==='glow')prev.glow=true;else prev[cat]=sel.id}
+  let panel='';
+  if(cat==='style')panel=`<p class="sm mut" style="margin:10px 0 0">${T('free_style')}</p>`+stylePick(L,'style');
+  else{
+    panel=`<div class="items">${SHOP[cat].map(([id,_n,cost])=>{const name=itName(id);const own=owned.has(id),wear=cat==='glow'?L.glow:L[cat]===id;const pl=cat==='glow'?{...L,glow:true}:{...L,[cat]:id};
+      return `<button class="item" data-act="pick" data-id="${id}" aria-pressed="${sel?sel.id===id:wear}">${avatar(pl,{head:cat!=='vest'&&cat!=='glow',label:name})}${name}<span class="c ${own?'own':''}">${wear?T('wearing'):own?T('owned'):cost+' '+T('pts')}</span></button>`}).join('')}</div>`;
+    if(sel){
+      const own=owned.has(sel.id),wear=cat==='glow'?L.glow:L[cat]===sel.id,need=sel.cost-pts;
+      panel+=`<div class="card pad" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="d" style="font-size:22px">${itName(sel.id)}</span><span class="pts">${coin(18)}${sel.cost}</span></div>
+${sel.id==='glow'?`<p class="sm" style="margin:6px 0 0;color:#cbd5e1">${T('glow_desc')}</p>`:''}
+<div style="margin-top:10px">${own?(cat==='glow'?`<button class="btn ${L.glow?'s':'g'}" data-act="toggleGlow">${L.glow?T('glow_off'):T('glow_on')}</button>`:wear?`<button class="btn s" disabled>${T('wearing_now')}</button>`:`<button class="btn g" data-act="wear" data-id="${sel.id}">${T('wear_it')}</button>`)
+:need>0?`<button class="btn" disabled>${T('need_more',{n:need})}</button><p class="sm mut" style="margin:6px 0 0">${T('earn_hint')}</p>`
+:`<button class="btn" data-act="buy" data-id="${sel.id}" ${S.busy?'disabled':''}>${S.confirm===sel.id?T('tap_confirm'):T('buy_wear',{n:sel.cost})}</button>`}</div></div>`;
+    }
+  }
+  return `<div class="stage" style="margin-top:10px">${flagBg(prev)}${avatar(prev,{label:'Preview'})}<span class="pts" style="position:absolute;top:10px;right:10px;z-index:2;background:#020617">${coin(18)}${pts}</span></div>
+${seg('shop',[['helmet',T('helmets'),''],['vest',T('vests'),''],['glow',T('glow'),''],['style',T('style'),'']])}${panel}`;
+}
+
+
+/* ---------- visitor ---------- */
+function vplayers(st){
+  const rows=Object.entries(S.players).map(([id,p])=>({id,p,xp:(st[id]||{}).xp||0})).sort((a,b)=>b.xp-a.xp||String(a.p.name).localeCompare(String(b.p.name)));
+  if(!rows.length)return `<p class="card empty" style="margin-top:14px">${T('no_players')}</p>`;
+  return `<h2 class="sec d" style="margin-top:12px">${T('meet_crew')}<span class="sm b" style="color:#7dd3fc;font-family:Barlow,system-ui,sans-serif;text-transform:none" id="carN">1 / ${rows.length}</span></h2>
+<div class="car" id="car" tabindex="0" aria-label="Players, swipe or use arrow keys">${rows.map(({id,p,xp},i)=>{const L=lookOf(p);return `<section class="slide" aria-label="${esc(p.name)}"><div class="stage big">${flagBg(L)}${avatar(L,{label:p.name})}<span class="lvtag d">Lv ${lvl(xp)}</span></div>
+<div class="d ${L.glow?'glowtxt':''}" style="font-size:34px;margin-top:12px;overflow-wrap:anywhere">${esc(p.name)}</div><div class="b" style="color:#cbd5e1;margin-top:4px">${esc(coOf(p))}</div>
+<div class="vstats"><span><b>${rkName(rank(xp).name)}</b>${T('rank')}</span><span><b>${xp}</b>XP</span><span><b>${flagName(L.flag)}</b>${T('flag')}</span></div></section>`}).join('')}</div>
+<div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost" data-act="carStep" data-id="-1" aria-label="Previous player" style="min-width:96px">${T('prev')}</button><span class="sm mut b">${T('swipe')}</span><button class="ghost" data-act="carStep" data-id="1" aria-label="Next player" style="min-width:96px">${T('next')}</button></div>
+<div class="thumbs">${rows.map(({p},i)=>`<button class="th ${i?'':'on'}" data-act="carGo" data-id="${i}" aria-label="${esc(p.name)}">${fhead(lookOf(p),p.name)}</button>`).join('')}</div>`;
+}
+const carIdx=()=>{const c=$('car');return c?Math.round(c.scrollLeft/Math.max(1,c.clientWidth)):0};
+function carSync(){const c=$('car');if(!c)return;const i=carIdx(),n=c.children.length;const t=$('carN');if(t)t.textContent=(i+1)+' / '+n;document.querySelectorAll('.thumbs .th').forEach((b,j)=>b.classList.toggle('on',j===i))}
+document.addEventListener('scroll',e=>{if(e.target.id==='car')carSync()},true);
+document.addEventListener('keydown',e=>{if(S.view==='visitor'&&S.vtab==='vplayers'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&!typing()){e.preventDefault();A.carStep(e.key==='ArrowRight'?1:-1)}});
+
+
+/* ---------- admin password ---------- */
+function adminGate(){
+  const f=S.form,locked=Date.now()<S.lockUntil;
+  return `<div class="card pad" style="margin-top:20px;text-align:center"><span class="hicon" style="background:#fb7185;margin:0 auto">${ic('lock',30)}</span>
+<div class="d" style="font-size:30px;margin-top:10px">HSE Admin</div><p class="sm mut" style="margin:4px 0 0">Enter the admin password to continue.</p>
+<label class="lb" for="aPw" style="text-align:left">Admin password</label><input class="field pinw" id="aPw" data-f="aPw" type="password" autocomplete="off" maxlength="20" value="${esc(f.aPw)}" placeholder="••••">
+<div id="liveGate" data-live>${S.err?`<p class="sm b" role="alert" style="color:#fda4af;margin:8px 0 0">${esc(S.err)}</p>`:''}<button class="btn" style="margin-top:12px" data-act="adminUnlock" ${(f.aPw||'').length>=4&&!locked&&!S.busy?'':'disabled'}>${ic('lock')}${S.busy?'Checking…':locked?'Too many tries, wait 30 s':'Unlock'}</button></div></div>`;
+}
+function adminSettings(){
+  const f=S.form,ok=(f.aOld||'').length>=4&&(f.aNew||'').length>=4&&f.aNew===f.aNew2;
+  return `${sec('Admin password')}<div class="card pad"><p class="sm mut" style="margin:0">Change the password everyone uses to open HSE Admin. Tell the other admins the new one.</p>
+<label class="lb" for="aOld">Current password</label><input class="field pinw" id="aOld" data-f="aOld" type="password" autocomplete="off" maxlength="20" value="${esc(f.aOld)}">
+<div class="grid2"><div><label class="lb" for="aNew">New password</label><input class="field pinw" id="aNew" data-f="aNew" type="password" autocomplete="off" maxlength="20" value="${esc(f.aNew)}"></div><div><label class="lb" for="aNew2">Repeat new</label><input class="field pinw" id="aNew2" data-f="aNew2" type="password" autocomplete="off" maxlength="20" value="${esc(f.aNew2)}"></div></div>
+<p class="sm mut" style="margin:6px 0 0">At least 4 characters.</p>
+<div id="liveAPw" data-live><button class="btn s" style="margin-top:12px" data-act="adminPwSave" ${ok&&!S.busy?'':'disabled'}>${ic('lock')}${(f.aNew||'')&&f.aNew!==f.aNew2?'Passwords don’t match':'Change admin password'}</button></div></div>`;
+}
+
+/* ---------- admin: verify ---------- */
+const pName=id=>S.players[id]?S.players[id].name:'Removed worker';
+function queue(){
+  const pend=pending().sort((a,b)=>award(b.tier,b.fixed)-award(a.tier,a.fixed)||a.at-b.at);
+  const recent=S.reports.filter(r=>S.dec[r.id]).sort((a,b)=>(S.dec[b.id].at||0)-(S.dec[a.id].at||0)).slice(0,8);
+  return `<h2 class="sec d" style="margin-top:12px">Verify reports<span class="sm b" style="color:#fcd34d;font-family:Barlow,system-ui,sans-serif;text-transform:none">${pend.length} pending</span></h2><p class="sm mut" style="margin:0">Highest XP first. Approving confirms the award. Rejecting takes back the XP and points, and the worker sees your reason.</p>`+
+  (pend.length?`<ul class="list" style="margin-top:10px">${pend.map(r=>{const p=S.players[r.uid],f=S.form,ct=f['t_'+r.id]||r.tier,cf=f['x_'+r.id]??r.fixed,rj=f['rj_'+r.id]||'',open=S.openReject===r.id,i=esc(r.id);
+  return `<li class="card" style="overflow:hidden">${r.photo?`<img class="photo" src="${blob(r.photo)}" alt="Report photo" loading="lazy">`:''}<div class="pad">
+<div class="row"><span style="width:44px;flex:none">${avatar(lookOf(p),{head:1,label:pName(r.uid)})}</span><div style="flex:1"><div class="b">${esc(pName(r.uid))}</div><div class="sm mut">${esc(coOf(p))} · ${ago(r.at)}</div></div></div>
+<div class="row sm b" style="margin-top:8px;flex-wrap:wrap;gap:6px">${ic('pin',14)}${esc(r.zone)} <span class="mut">Claimed</span>${tierChip(r.tier)}${r.fixed?'<span class="chip" style="background:#34d399">Fixed on spot</span>':''}</div>
+<p class="pre" style="margin:6px 0 0">${esc(r.note)}</p>
+<label class="lb" for="t_${i}">Confirmed category</label><select class="field" id="t_${i}" data-f="t_${i}">${Object.entries(TIERS).map(([k,v])=>`<option value="${k}" ${ct===k?'selected':''}>${v.label} (+${v.xp})</option>`).join('')}</select>
+${r.fixed&&ct!=='good'?`<label class="chk"><input type="checkbox" id="x_${i}" data-f="x_${i}" ${cf?'checked':''}><span>On-the-spot fix confirmed (+${FIX})</span></label>`:''}
+<label class="lb" for="fb_${i}">Feedback for the worker (optional)</label><textarea class="field" id="fb_${i}" data-f="fb_${i}" rows="2" maxlength="300" placeholder="e.g. Great catch. Always barricade the edge first.">${esc(f['fb_'+r.id])}</textarea>
+${open?`<div class="card pad" style="margin-top:10px;border-color:var(--ro);background:#1c0710"><div class="b" style="color:#fda4af">Why are you rejecting it?</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${REJECT_WHY.map((w,j)=>`<button class="ghost ${rj===w?'on':''}" data-act="why" data-k="${i}" data-id="${j}" style="min-height:36px;font-size:13px">${w}</button>`).join('')}</div>
+<label class="lb" for="rj_${i}">Reason the worker will see</label><textarea class="field" id="rj_${i}" data-f="rj_${i}" rows="3" maxlength="400" placeholder="Explain what was wrong so they can learn.">${esc(rj)}</textarea>
+<div class="grid2" style="margin-top:10px" id="liveRj_${i}" data-live><button class="btn s" data-act="cancelReject">Cancel</button><button class="btn r" data-act="reject" data-id="${i}" ${rj.trim().length<5||S.busy?'disabled':''}>Send rejection</button></div></div>`:
+`<div class="row" style="margin-top:12px;gap:8px"><button class="btn g" style="flex:1" data-act="approve" data-id="${i}" ${S.busy?'disabled':''}>${ic('tick')}Approve · ${award(ct,cf&&ct!=='good')} XP</button><button class="ghost" style="border-color:var(--ro);color:#fda4af;min-height:52px" data-act="openReject" data-id="${i}">Reject</button></div>`}
+</div></li>`}).join('')}</ul>`:`<p class="card empty" style="margin-top:10px;color:#6ee7b7">Queue clear. New reports show up here.</p>`)+
+  (recent.length?sec('Recently reviewed')+`<ul class="list">${recent.map(r=>{const d=S.dec[r.id];return `<li class="card pad"><div class="row" style="justify-content:space-between">${statusChip(r)}<span class="sm mut">${ago(d.at)}</span></div><div class="sm b" style="margin-top:4px">${esc(pName(r.uid))}: ${esc(r.note)}</div>${d.status==='rejected'?`<div class="why">${esc(d.reason)}</div>`:''}</li>`}).join('')}</ul>`:'');
+}
+
+/* ---------- admin: workers ---------- */
+function workers(st){
+  const f=S.form,q=(f.wSearch||'').trim().toLowerCase();
+  const all=Object.entries(S.players).map(([id,p])=>({id,p,s:st[id]||{xp:0,pend:0,ver:0,rej:0,last:0}}));
+  const rows=all.filter(r=>!q||String(r.p.name).toLowerCase().includes(q)||coOf(r.p).toLowerCase().includes(q)).sort((a,b)=>String(a.p.name).localeCompare(String(b.p.name)));
+  const cos=new Set(all.map(r=>coOf(r.p).toUpperCase()).filter(Boolean)).size;
+  return `<h2 class="sec d" style="margin-top:12px">Workers<span class="sm b" style="color:#7dd3fc;font-family:Barlow,system-ui,sans-serif;text-transform:none">${all.length} workers · ${cos} compan${cos===1?'y':'ies'}</span></h2>
+<div style="position:relative"><input class="field" id="wSearch" data-f="wSearch" value="${esc(f.wSearch)}" placeholder="Search name or company" autocomplete="off" style="padding-left:40px"><span style="position:absolute;left:12px;top:14px;color:var(--mut)">${ic('search',18)}</span></div>
+<ul class="list" id="liveW" data-live style="margin-top:10px">${rows.length?rows.map(({id,p,s})=>{const ed=S.editW===id,i=esc(id),nm=f['wn_'+id]??p.name,co=f['wc_'+id]??coOf(p),np=f['wp_'+id]||'';
+return `<li class="card pad"><div class="row">${fhead(lookOf(p),p.name)}<div style="flex:1"><div class="b">${esc(p.name)}</div><div class="sm mut b">${esc(coOf(p))}</div></div>${p.hasPin?'':`<span class="chip" style="background:#fb7185">No PIN</span>`}</div>
+<div class="wstats"><span><b>${lvl(s.xp)}</b>Level</span><span><b>${s.xp}</b>XP</span><span><b>${pointsOf(id,st)}</b>Points</span><span><b>${s.ver}</b>Verified</span><span><b>${s.pc||0}</b>Pending</span><span><b>${s.rej}</b>Rejected</span></div>
+<div class="sm mut" style="margin-top:6px">Joined ${dmy(p.at)} · Last report ${s.last?ago(s.last):'never'}</div>
+${p.hasPin?`<div class="row" style="justify-content:space-between;margin-top:8px;border:2px dashed var(--ln);border-radius:12px;padding:6px 10px"><span class="sm b">${ic('lock',16)} PIN: <span class="d" style="font-size:22px;letter-spacing:.2em;color:var(--am)">${S.pins[id]?esc(S.pins[id]):'••••'}</span></span><button class="ghost" style="min-height:36px" data-act="showPin" data-id="${i}">${S.pins[id]?'Hide':'Show PIN'}</button></div>`:''}
+${ed?`<div class="card pad" style="margin-top:10px;background:var(--p2)">
+<label class="lb" for="wn_${i}">Name</label><input class="field" id="wn_${i}" data-f="wn_${i}" maxlength="30" value="${esc(nm)}">
+<label class="lb" for="wc_${i}">Company</label><input class="field up" id="wc_${i}" data-f="wc_${i}" maxlength="40" value="${esc(co)}">
+<label class="lb" for="wp_${i}">New 4-digit PIN (leave empty to keep)</label><input class="field pin" id="wp_${i}" data-f="wp_${i}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" value="${esc(np)}" placeholder="••••">
+<div class="grid2" style="margin-top:12px"><button class="btn s" data-act="editCancel">Cancel</button><button class="btn g" data-act="editSave" data-id="${i}" ${String(nm).trim()&&String(co).trim()&&(!np||pinOk(np))&&!S.busy?'':'disabled'}>Save</button></div>
+${lookOf(p).bgPhoto?`<div class="row" style="margin-top:12px;gap:10px"><span class="fh" style="width:64px;height:44px">${flagBg({flag:'photo',bgPhoto:lookOf(p).bgPhoto})}</span><button class="ghost" style="flex:1" data-act="rmBg" data-id="${i}">Remove their background photo</button></div>`:''}
+<button class="ghost" style="width:100%;margin-top:10px;border-color:var(--ro);color:#fda4af" data-act="removeW" data-id="${i}">${S.confirm==='w'+id?'Tap again to remove '+esc(p.name):'Remove worker'}</button>
+<p class="sm mut" style="margin:6px 0 0">Removing deletes their profile, points and outfits. Their past reports stay in the records.</p></div>`:
+`<button class="ghost" style="width:100%;margin-top:10px" data-act="editW" data-id="${i}">Edit details or reset PIN</button>`}</li>`}).join(''):`<li class="card empty">${all.length?'No match.':'No workers registered yet.'}</li>`}</ul>${adminSettings()}`;
+}
+
+/* ---------- admin: blast & news ---------- */
+const BLAST_TPL=[
+ ['Rain coming','Heavy rain coming','Heavy rain expected from (time). Secure loose materials. Stop work at height and lifting when it starts, and take shelter.',true],
+ ['Toolbox tomorrow','Toolbox talk tomorrow','Topic: \nPresented by: \nTime: \nPlace: ',false],
+ ['Client inspection','Client inspection today','Client inspection today at (time). Keep your area tidy, wear full PPE and keep walkways clear.',false],
+ ['Stop work','STOP WORK','Stop work immediately at (area). Reason: \nWait for your supervisor before restarting.',true]
+];
+function blast(){
+  const f=S.form,ok=(f.bTitle||'').trim()&&(f.bBody||'').trim(),total=Object.keys(S.players).length;
+  return `<div class="card pad" style="margin-top:12px"><div class="d" style="font-size:22px">Send a blast to everyone</div><p class="sm mut" style="margin:4px 0 0">Quick info for today and tomorrow. It pops up for every worker. No points: use News for points.</p>
+<label class="lb">Quick start</label><div class="row" style="gap:6px;flex-wrap:wrap">${BLAST_TPL.map((t,i)=>`<button class="ghost" data-act="btpl" data-id="${i}" style="min-height:38px;font-size:13px">${t[0]}</button>`).join('')}</div>
+<label class="lb" for="bTitle">Title</label><input class="field" id="bTitle" data-f="bTitle" maxlength="80" value="${esc(f.bTitle)}" placeholder="e.g. Heavy rain: stop all work at height">
+<label class="lb" for="bBody">Message</label><textarea class="field" id="bBody" data-f="bBody" rows="4" maxlength="1200" placeholder="What workers need to know and do">${esc(f.bBody)}</textarea>
+<label class="chk"><input type="checkbox" id="bUrg" data-f="bUrg" ${f.bUrg?'checked':''}><span>Mark as urgent<span class="sm mut" style="display:block;font-weight:500">Shown in red, for stop-work and safety alerts.</span></span></label>
+<div id="liveBlast" data-live><button class="btn" style="margin-top:12px" data-act="sendBlast" ${ok&&!S.busy?'':'disabled'}>${ic('mega')}Send to everyone</button></div></div>
+${sec('Sent')}${S.blasts.length?`<ul class="list">${S.blasts.map(b=>{const n=Object.entries(S.reads).filter(([k,x])=>S.players[k]&&x&&x[b.id]).length;return `<li class="card pad bl ${b.urgent?'urg':''}" style="${b.archived?'opacity:.55':''}"><div class="row" style="justify-content:space-between"><span class="d" style="font-size:19px">${esc(b.title)}</span><span class="sm mut">${ago(b.at)}</span></div><div class="row sm b" style="justify-content:space-between;margin-top:6px"><span style="color:#6ee7b7">${n} of ${total} got it</span><button class="ghost" style="min-height:36px" data-act="archive" data-id="${esc(b.id)}">${b.archived?'Restore':'Hide'}</button></div></li>`}).join('')}</ul>`:`<p class="card empty">Nothing sent yet.</p>`}`;
+}
+function anews(){
+  const f=S.form,cat=f.nCat||'toolbox',ok=(f.nTitle||'').trim()&&(f.nBody||'').trim();
+  return `<div class="card pad" style="margin-top:12px"><div class="d" style="font-size:22px">Post site news</div>
+<label class="lb">Type</label><div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(NEWS_CAT).map(([k,[l]])=>`<button class="ghost ${cat===k?'on':''}" data-act="ncat" data-id="${k}">${l}</button>`).join('')}</div>
+<label class="lb" for="nTitle">Headline</label><input class="field" id="nTitle" data-f="nTitle" maxlength="100" value="${esc(f.nTitle)}" placeholder="e.g. Toolbox talk: working near live traffic">
+<label class="lb" for="nBody">Story</label><textarea class="field" id="nBody" data-f="nBody" rows="5" maxlength="3000" placeholder="Key points, what to do, who to contact">${esc(f.nBody)}</textarea>
+${S.assets?(S.newsPhoto?`<div style="position:relative;margin-top:10px"><img class="photo" style="border-radius:14px" src="${S.newsPhoto.url}" alt="News photo"><button data-act="rmNewsPhoto" aria-label="Remove photo" class="xbtn">${ic('x',18)}</button></div>`:`<label class="upl" style="margin-top:10px">${ic('up',20)}Add a photo (optional)<input id="nPhoto" type="file" accept="image/*" data-file="news"></label>`):''}
+<label class="lb" for="nPts">Points for reading it (max 30)</label><div class="row" style="gap:6px;flex-wrap:wrap">${['0','5','10','20','30'].map(v=>`<button class="ghost ${String(f.nPts??'10')===v?'on':''}" data-act="npts" data-id="${v}">${v}</button>`).join('')}<input class="field" id="nPts" data-f="nPts" type="number" min="0" max="30" inputmode="numeric" value="${esc(f.nPts??'10')}" style="width:90px" aria-label="Custom points"></div>
+<label class="chk"><input type="checkbox" id="nPin" data-f="nPin" ${f.nPin?'checked':''}><span>Pin to the top</span></label>
+<div id="liveNews" data-live><button class="btn" style="margin-top:12px" data-act="postNews" ${ok&&!S.busy?'':'disabled'}>${ic('news')}Post news</button></div></div>
+${sec('Posted')}${S.news.length?`<ul class="list">${S.news.map(n=>{const rc=Object.entries(S.reads).filter(([k,x])=>S.players[k]&&x&&x['n:'+n.id]).length;return `<li class="card pad" style="${n.archived?'opacity:.55':''}"><div class="b">${esc(n.title)}</div><div class="sm b" style="color:#6ee7b7;margin-top:4px">${rc} of ${Object.keys(S.players).length} read · ${newsPts(n)} pts each</div><div class="row sm" style="justify-content:space-between;margin-top:6px"><span class="mut">${(NEWS_CAT[n.cat]||NEWS_CAT.site)[0]} · ${ago(n.at)}</span><span class="row" style="gap:6px"><button class="ghost" style="min-height:36px" data-act="pinNews" data-id="${esc(n.id)}">${n.pinned?'Unpin':'Pin'}</button><button class="ghost" style="min-height:36px" data-act="hideNews" data-id="${esc(n.id)}">${n.archived?'Restore':'Hide'}</button></span></div></li>`}).join('')}</ul><p class="sm mut" style="margin:8px 0 0">Hiding a post removes it for workers who haven't read it. Points already earned stay.</p>`:`<p class="card empty">No news yet.</p>`}`;
+}
+
+/* ---------- modals (player only) ---------- */
+function renderModal(){
+  const el=$('ovl');
+  if(S.view!=='player'||!myP()||!ready()){el.innerHTML='';return}
+  if(S.inbox){
+    const ub=unreadBlasts(),dl=myDecided().sort((a,b)=>(S.dec[b.id].at||0)-(S.dec[a.id].at||0)).slice(0,8);
+    el.innerHTML=`<div class="ov" data-act="closeInbox"><div class="sheet" role="dialog" aria-label="Notifications"><div class="row" style="justify-content:space-between"><span class="d" style="font-size:26px">${T('notifications')}</span><button class="bell" data-act="closeInbox" aria-label="Close">${ic('x')}</button></div>
+${ub.length?`<div class="b sm" style="margin-top:12px;color:#7dd3fc">${T('unread_hse')}</div><ul class="list" style="margin-top:6px">${ub.map(b=>`<li><button class="card pad" style="width:100%;text-align:left" data-act="goBlasts"><span class="b">${esc(b.title)}</span><span class="sm mut" style="display:block">${ago(b.at)}</span></button></li>`).join('')}</ul>`:''}
+<div class="b sm" style="margin-top:14px;color:#fcd34d">${T('reviewed')}</div>${dl.length?`<ul class="list" style="margin-top:6px">${dl.map(r=>{const d=S.dec[r.id];return `<li class="card pad">${statusChip(r)} <span class="sm mut">${ago(d.at||r.at)}</span><div class="sm b" style="margin-top:4px">${esc(r.note)}</div>${d.status==='rejected'?`<div class="why">${esc(d.reason)}</div>`:''}</li>`}).join('')}</ul>`:`<p class="sm mut">${T('no_reviews')}</p>`}</div></div>`;
+    return;
+  }
+  const dq=unseenDec()[0];
+  if(dq){
+    const d=S.dec[dq.id],a=award(d.tier||dq.tier,d.fixed),ok=d.status==='verified';
+    el.innerHTML=`<div class="ov"><div class="sheet" role="dialog" aria-label="Report reviewed" style="border-color:${ok?'var(--em)':'var(--ro)'}">
+<span class="tag" style="background:${ok?'#34d399':'#fb7185'};color:#0b1220">${ok?ic('tick',16)+T('rep_verified'):ic('x',16)+T('rep_rejected')}</span>
+<div class="d" style="font-size:30px;margin-top:10px">${ok?T('confirmed_pts',{n:a}):T('minus_pts',{n:award(dq.tier,dq.fixed)})}</div>
+<p class="sm mut" style="margin:6px 0 0">${T('your_report',{note:esc(dq.note),zone:esc(dq.zone)})}</p>
+${ok&&d.tier!==dq.tier?`<p class="sm" style="margin:6px 0 0;color:#fcd34d">${T('cat_changed',{a:T('s_'+dq.tier),b:T('s_'+d.tier)})}</p>`:''}
+${!ok?`<div class="why" style="font-size:16px"><b>${T('why_hse_rejected')}</b><br><span class="pre">${esc(d.reason)}</span></div><p class="sm" style="margin:10px 0 0;color:#cbd5e1">${T('learn')}</p>`:''}
+${d.note?`<div class="good" style="font-size:16px"><b>${T('hse_says')}</b><br><span class="pre">${esc(d.note)}</span></div>`:''}
+<button class="btn ${ok?'g':''}" style="margin-top:14px" data-act="seenDec" data-id="${esc(dq.id)}">${ok?T('nice'):T('learn_btn')}</button></div></div>`;
+    return;
+  }
+  const bq=unreadBlasts().find(b=>!S.dismissed.has(b.id));
+  if(bq){
+    el.innerHTML=`<div class="ov"><div class="sheet" role="dialog" aria-label="Message from HSE" style="border-color:${bq.urgent?'var(--ro)':'var(--sk)'}">
+<span class="tag" style="background:${bq.urgent?'#fb7185':'#38bdf8'};color:#0b1220">${ic('mega',16)}${bq.urgent?T('urgent_hse'):T('msg_hse')}</span>
+<div class="d" style="font-size:28px;margin-top:10px">${esc(bq.title)}</div><p class="pre" style="margin:8px 0 0;font-size:17px">${esc(bq.body)}</p>
+<button class="btn g" style="margin-top:16px" data-act="readBlast" data-id="${esc(bq.id)}">${ic('tick')}${T('got_it')}</button>
+<button class="ghost" style="width:100%;margin-top:8px;border:0;color:var(--mut)" data-act="later" data-id="${esc(bq.id)}">${T('read_later')}</button></div></div>`;
+    return;
+  }
+  el.innerHTML='';
+}
+function toast(title,txt,bad,burst){
+  $('tst').innerHTML=`<div class="toast ${bad?'bad':''}" role="status"><div class="d" style="font-size:22px">${esc(title)}</div>${txt?`<div class="sm b" style="margin-top:2px">${esc(txt)}</div>`:''}</div>`;
+  clearTimeout(toast.t);toast.t=setTimeout(()=>{$('tst').innerHTML=''},3000);
+  if(burst){const c=['#ffb200','#22d38a','#38a8ff','#ff4d5e'],d=document.createElement('div');d.className='cf';d.innerHTML=Array.from({length:28},(_,i)=>{const a=i/28*Math.PI*2,r=90+i%3*40;return `<span style="background:${c[i%4]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px"></span>`}).join('');document.body.append(d);setTimeout(()=>d.remove(),1100)}
+}
+
+/* ---------- Google backend ---------- */
+// ▼▼▼ PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES ▼▼▼
+const API_URL='https://script.google.com/macros/s/AKfycbz03RpgGJF0aTY32fCXi2tagWVeIRn6qNJpjt-m59kGKoGg8GzmbHo2YFXvPyanjbwNeg/exec';
+// ▲▲▲ it looks like https://script.google.com/macros/s/AKfy.../exec ▲▲▲
+const API_READY=/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL);
+async function api(a,body={}){
+  const res=await fetch(API_URL,{method:'POST',redirect:'follow',body:JSON.stringify({a,pid:S.pid||undefined,token:S.token||undefined,atoken:S.atoken||undefined,...body})});
+  if(!res.ok)throw Object.assign(new Error('http'),{code:'network'});
+  const j=await res.json();
+  if(j.state)applyState(j.state);
+  if(!j.ok)throw Object.assign(new Error(j.err||'error'),{code:j.err,left:j.left});
+  return j;
+}
+function applyState(s){
+  const o={};for(const [id,p] of Object.entries(s.players||{}))o[id]={...p,look:{...(p.look||{})},owned:[...(p.owned||[])]};
+  const me=S.pid&&S.players[S.pid];if(me&&o[S.pid]&&lookTimer)o[S.pid].look=me.look;
+  S.players=o;S.reports=s.reports||[];S.dec=s.dec||{};S.blasts=s.blasts||[];S.news=s.news||[];S.reads=s.reads||{};S.pinsAll=s.pins||{};
+  S.ok.players=S.ok.reports=S.ok.dec=true;S.slow=false;S.offline=false;
+  if(S.pid&&!S.players[S.pid])setSession(null);
+  render();levelCheck();
+}
+let loading=false;
+async function load(){
+  if(loading||!API_READY)return;loading=true;
+  try{await api('state')}catch(e){console.error(e);S.offline=true;if(!ready())S.slow=true;render()}
+  finally{loading=false}
+}
+const ERR={
+  auth:['Please log in again','Silakan masuk lagi','আবার লগ ইন করুন'],
+  not_enough:['Not enough points','Poin tidak cukup','পয়েন্ট যথেষ্ট নয়'],
+  duplicate:null,network:null
+};
+function errText(e){
+  const c=e&&e.code,row=ERR[c];
+  if(c==='auth'){setSession(null);S.view='player';S.auth='login';S.pick=null;setTimeout(()=>render(true),0)}
+  if(c==='admin_auth'){S.atoken=null;S.adminOk=false;return 'Admin session ended. Enter the password again.'}
+  if(row)return row[['en','id','bn'].indexOf(LG())]||row[0];
+  if(c==='photo_too_big'||c==='bad_photo')return T('img_try');
+  return T('check_conn');
+}
+
+/* ---------- writes ---------- */
+async function safe(fn,msg){
+  S.busy=true;render(true);
+  try{await fn();return true}catch(e){console.error(e);if(e&&e.code==='quiet')return false;toast(T('cant_save'),e&&e.code&&e.code!=='network'&&e.code!=='server'?errText(e):(msg||T('check_conn')),true);return false}
+  finally{S.busy=false;render(true)}
+}
+let lookTimer=null,lookChain=Promise.resolve();
+function saveLookSoon(){clearTimeout(lookTimer);const pid=S.pid;lookTimer=setTimeout(()=>{const me=S.players[pid];if(!me||pid!==S.pid)return;const look={...me.look};delete look.bgLocal;lookTimer=null;lookChain=lookChain.then(()=>api('look',{look})).catch(e=>{console.error(e);toast(T('look_fail'),errText(e),true)})},700)}
+async function shrink(file,max=1280){
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('read'))};im.src=u});
+}
+function levelCheck(){
+  if(!ready()||!S.pid)return;
+  const st=S._st||computeAll(),x=(st[S.pid]||{}).xp||0,l=lvl(x);
+  if(S.lastLv!=null&&l>S.lastLv&&S.view==='player')setTimeout(()=>toast(T('level_up',{n:l}),rkName(rank(x).name),false,true),900);
+  S.lastLv=l;
+}
+function setSession(pid,token){
+  S.pid=pid;S.token=pid?token:null;S.lastLv=null;S.dismissed=new Set();S.inbox=false;
+  if(pid){store.set('rq2.sess',{pid,token});seen=store.get('rq2.seen.'+pid,[])}else{store.del('rq2.sess');seen=[]}
+  levelCheck();
+}
+const clearPins=()=>{for(const k of Object.keys(S.form))if(/^(pin1|pin2|lPin|wp_|aPw|aOld|aNew)/.test(k))delete S.form[k]};
+
+const A={
+  go(id){S.view=id;S.err='';render(true);$('main').scrollTo(0,0)},
+  lang(id){if(!LANGS.some(l=>l[0]===id))return;S.lang=id;store.set('rq2.lang',id);document.documentElement.lang=id;const me=myP();if(me&&me.lang!==id){me.lang=id;api('lang',{lang:id}).catch(e=>console.error(e))}render(true)},
+  switchW(){setSession(null);S.pick=null;S.auth='login';S.tab='hero';delete S.form.lSearch;clearPins();S.err='';S.view='player';render(true);$('main').scrollTo(0,0)},
+  goHome(){S.adminOk=false;S.atoken=null;S.pins={};S.pinsAll={};delete S.form.aPw;S.view='home';S.pick=null;S.err='';clearPins();render(true);$('main').scrollTo(0,0)},
+  logout(){setSession(null);S.pick=null;S.auth='login';S.view='home';S.tab='hero';clearPins();render(true);toast(T('logged_out'),T('see_you'))},
+  tab(id){S.tab=id;S.sel=null;S.confirm=null;render(true);$('main').scrollTo(0,0)},
+  vtab(id){S.vtab=id;render(true);$('main').scrollTo(0,0)},
+  carStep(d){const c=$('car');if(!c)return;const n=c.children.length,i=Math.max(0,Math.min(n-1,carIdx()+(+d)));c.scrollTo({left:i*c.clientWidth,behavior:'smooth'})},
+  carGo(i){const c=$('car');if(c)c.scrollTo({left:(+i)*c.clientWidth,behavior:'smooth'})},
+  atab(id){S.atab=id;S.confirm=null;S.editW=null;render(true);$('main').scrollTo(0,0)},
+  sub(id,k){S.sub[k]=id;S.sel=null;S.confirm=null;render(true)},
+  auth(id){S.auth=id;S.err='';clearPins();render(true)},
+  pickW(id){S.pick=id;S.err='';delete S.form.lPin;render(true);setTimeout(()=>{const e=$('lPin');e&&e.focus()},50)},
+  unpick(){S.pick=null;S.err='';delete S.form.lPin;render(true)},
+  async login(){
+    const p=S.players[S.pick],pin=S.form.lPin||'';if(!p||!pinOk(pin)||Date.now()<S.lockUntil||S.busy)return;
+    S.busy=true;render(true);
+    try{
+      const j=await api('login',{pid:S.pick,pin});
+      S.err='';const pid=j.pid;S.pick=null;delete S.form.lPin;delete S.form.lSearch;
+      if(j.lang&&LANGS.some(l=>l[0]===j.lang)){S.lang=j.lang;store.set('rq2.lang',j.lang);document.documentElement.lang=j.lang}
+      setSession(pid,j.token);S.tab='hero';toast(T('welcome_back',{name:p.name}),T('stay_safe'),false,true);
+    }catch(e){
+      delete S.form.lPin;
+      if(e.code==='wrong_pin')S.err=T('wrong_pin',{n:e.left});
+      else if(e.code==='locked'){S.err=T('locked_msg');S.lockUntil=Date.now()+30000;setTimeout(()=>render(true),30500)}
+      else if(e.code==='no_pin')S.err=T('no_pin');
+      else S.err=T('check_conn');
+    }finally{S.busy=false;render(true)}
+  },
+  draft(id,k){S.draft[k]=k==='skin'?+id:id;render(true)},
+  async registerGo(){
+    const f=S.form,name=(f.rName||'').trim().slice(0,30),company=(f.rCo||'').trim().toUpperCase().slice(0,40);
+    if(!name||!company||!pinOk(f.pin1)||f.pin1!==f.pin2||S.busy)return;
+    const dup=Object.values(S.players).some(p=>String(p.name).trim().toLowerCase()===name.toLowerCase()&&coOf(p).toUpperCase()===company);
+    if(dup){S.err=T('dup');render(true);return}
+    const look={...S.draft};const bgPhoto=look.flag==='photo'?look.bgLocal:null;delete look.bgLocal;
+    let j=null;
+    const ok=await safe(async()=>{try{j=await api('register',{name,company,pin:f.pin1,lang:S.lang||'en',look,bgPhoto})}catch(e){if(e.code==='duplicate'){S.err=T('dup');e.code='quiet'}throw e}});
+    if(ok&&j){S.err='';delete f.rName;delete f.rCo;clearPins();S.draft={...DEFAULT_LOOK};setSession(j.pid,j.token);S.tab='hero';S.auth='login';render(true);toast(T('welcome',{name}),T('first_report'),false,true)}
+  },
+  tierPick(id){S.form.tier=id;if(id==='good')S.form.fixed=false;render(true)},
+  rmPhoto(){S.photo=null;render(true)},
+  rmNewsPhoto(){S.newsPhoto=null;render(true)},
+  async submit(){
+    const f=S.form,t=f.tier,fx=!!f.fixed&&t!=='good';
+    if(!S.pid||!t||!(f.note||'').trim()||!(f.zone||'').trim()||!S.photo)return;
+    const ok=await safe(()=>api('report',{tier:t,fixed:fx,note:f.note.trim().slice(0,300),zone:f.zone.trim().slice(0,60),photo:S.photo.data}),T('report_not_sent'));
+    if(ok){const a=award(t,fx);S.photo=null;S.form.note='';S.form.zone='';S.form.tier=null;S.form.fixed=false;S.tab='hero';render(true);$('main').scrollTo(0,0);toast(`+${a} XP · +${a} ${T('pts')}`,T('sent_hse'),false,true)}
+  },
+  async readBlast(id){
+    const pid=S.pid;if(!pid)return;
+    const ok=await safe(()=>api('read',{key:id}));
+    if(ok)render(true);
+  },
+  async readNews(id){
+    const n=S.news.find(x=>x.id===id),pid=S.pid;if(!n||!pid)return;
+    const pt=newsPts(n);
+    const ok=await safe(()=>api('read',{key:'n:'+id}));
+    if(ok)toast(pt?`+${pt} ${T('pts')}`:T('marked_read'),T('thanks_learning'),false,pt>0);
+  },
+  later(id){S.dismissed.add(id);render(true)},
+  inbox(){S.inbox=true;render(true)},
+  closeInbox(){S.inbox=false;render(true)},
+  goBlasts(){S.inbox=false;S.tab='news';S.sub.news='blasts';render(true)},
+  seenDec(id){if(!seen.includes(id)){seen.push(id);store.set('rq2.seen.'+S.pid,seen.slice(-500))}render(true)},
+  pick(id){S.sel=id;S.confirm=null;render(true)},
+  style(id,k){const me=myP();me.look={...lookOf(me),[k]:k==='skin'?+id:id};render(true);saveLookSoon()},
+  wear(id){const me=myP(),it=ITEM[id];if(!it)return;me.look={...lookOf(me),[it.k]:id};S.sel=null;render(true);saveLookSoon();toast(T('looking_sharp'),T('equipped',{item:itName(it.id)}))},
+  toggleGlow(){const me=myP();me.look={...lookOf(me),glow:!lookOf(me).glow};render(true);saveLookSoon()},
+  async buy(id){
+    const it=ITEM[id],me=myP();if(!it||!me)return;
+    if(myPoints(S._st)<it.cost)return;
+    if(S.confirm!==id){S.confirm=id;render(true);return}
+    S.confirm=null;clearTimeout(lookTimer);lookTimer=null;
+    const ok=await safe(()=>api('buy',{item:id}));
+    if(ok){S.sel=null;render(true);toast(it.k==='glow'?T('legend_unlocked'):T('unlocked',{item:itName(it.id)}),it.k==='glow'?T('all_glows'):T('now_wearing'),false,true)}
+  },
+  openReject(id){S.openReject=id;render(true)},
+  cancelReject(){S.openReject=null;render(true)},
+  why(i,k){S.form['rj_'+k]=REJECT_WHY[+i];render(true)},
+  async approve(id){
+    const r=S.reports.find(x=>x.id===id);if(!r)return;
+    const t=S.form['t_'+id]||r.tier,fx=!!(S.form['x_'+id]??r.fixed)&&t!=='good'&&!!r.fixed,note=(S.form['fb_'+id]||'').trim().slice(0,300);
+    const ok=await safe(()=>api('decide',{id,status:'verified',tier:t,fixed:fx,note}));
+    if(ok)toast(`+${award(t,fx)} XP approved`,pName(r.uid)+' · leaderboard updated',false,true);
+  },
+  async reject(id){
+    const r=S.reports.find(x=>x.id===id),reason=(S.form['rj_'+id]||'').trim().slice(0,400);if(!r||reason.length<5)return;
+    const ok=await safe(()=>api('decide',{id,status:'rejected',reason,note:(S.form['fb_'+id]||'').trim().slice(0,300)}));
+    if(ok){S.openReject=null;render(true);toast('Report rejected','The worker will see your reason',true)}
+  },
+  async adminUnlock(){
+    const pw=S.form.aPw||'';if(pw.length<4||Date.now()<S.lockUntil||S.busy)return;
+    S.busy=true;render(true);
+    try{const j=await api('adminLogin',{password:pw});S.atoken=j.atoken;S.adminOk=true;S.err='';delete S.form.aPw;await load();toast('Admin unlocked','Remember to lock it with Home when done')}
+    catch(e){delete S.form.aPw;if(e.code==='wrong_password')S.err=`Wrong password. ${e.left} tries left.`;else if(e.code==='locked'){S.err='Too many wrong tries. Wait 30 seconds.';S.lockUntil=Date.now()+30000;setTimeout(()=>render(true),30500)}else S.err='Can’t reach the server. Check your connection.'}
+    finally{S.busy=false;render(true)}
+  },
+  async adminPwSave(){
+    const f=S.form;if((f.aNew||'').length<4||f.aNew!==f.aNew2)return;
+    let wrong=false;
+    const ok=await safe(async()=>{try{await api('adminPassword',{old:f.aOld||'',password:f.aNew})}catch(e){if(e.code==='wrong_password'){wrong=true;e.code='quiet'}throw e}});
+    if(wrong){toast('Current password is wrong','Nothing was changed',true);return}
+    if(ok){delete f.aOld;delete f.aNew;delete f.aNew2;render(true);toast('Admin password changed','Use the new password next time')}
+  },
+  showPin(id){if(S.pins[id])delete S.pins[id];else if(S.pinsAll[id])S.pins[id]=S.pinsAll[id];else toast('No PIN found','Set a new PIN with Edit',true);render(true)},
+  async rmBg(id){const p=S.players[id];if(!p)return;const ok=await safe(()=>api('removeBg',{id}));if(ok)toast('Background photo removed',p.name+' now has no background')},
+  editW(id){S.editW=id;S.confirm=null;for(const k of ['wn_','wc_','wp_'])delete S.form[k+id];render(true)},
+  editCancel(){S.editW=null;S.confirm=null;render(true)},
+  async editSave(id){
+    const p=S.players[id];if(!p)return;
+    const name=String(S.form['wn_'+id]??p.name).trim().slice(0,30),company=String(S.form['wc_'+id]??coOf(p)).trim().toUpperCase().slice(0,40),np=S.form['wp_'+id]||'';
+    if(!name||!company||(np&&!pinOk(np)))return;
+    const ok=await safe(()=>api('editWorker',{id,name,company,pin:np||undefined}));
+    if(ok){S.editW=null;if(np)S.pins[id]=np;delete S.form['wp_'+id];render(true);toast('Worker updated',name+(np?' · new PIN set':''))}
+  },
+  async removeW(id){
+    const p=S.players[id];if(!p)return;
+    if(S.confirm!=='w'+id){S.confirm='w'+id;render(true);return}
+    S.confirm=null;
+    const ok=await safe(()=>api('removeWorker',{id}));
+    if(ok){S.editW=null;render(true);toast('Worker removed',p.name,true)}
+  },
+  btpl(i){const t=BLAST_TPL[+i];if(!t)return;S.form.bTitle=t[1];S.form.bBody=t[2];S.form.bUrg=t[3];render(true)},
+  npts(v){S.form.nPts=v;render(true)},
+  async sendBlast(){
+    const f=S.form,title=(f.bTitle||'').trim().slice(0,80),body=(f.bBody||'').trim().slice(0,1200);
+    if(!title||!body)return;
+    const ok=await safe(()=>api('blast',{title,body,urgent:!!f.bUrg}));
+    if(ok){S.form.bTitle='';S.form.bBody='';S.form.bUrg=false;render(true);toast('Blast sent','Everyone will see it in the app')}
+  },
+  async archive(id){await safe(()=>api('toggleBlast',{id}))},
+  ncat(id){S.form.nCat=id;render(true)},
+  async postNews(){
+    const f=S.form,title=(f.nTitle||'').trim().slice(0,100),body=(f.nBody||'').trim().slice(0,3000);if(!title||!body)return;
+    const ok=await safe(()=>api('news',{cat:f.nCat||'toolbox',title,body,photo:S.newsPhoto?S.newsPhoto.data:undefined,points:Math.min(30,Math.max(0,Math.round(+(f.nPts??10)||0))),pinned:!!f.nPin}));
+    if(ok){S.form.nTitle='';S.form.nBody='';S.form.nPin=false;S.newsPhoto=null;render(true);toast('News posted','Workers earn points for reading it')}
+  },
+  async pinNews(id){await safe(()=>api('toggleNews',{id,field:'pinned'}))},
+  async hideNews(id){await safe(()=>api('toggleNews',{id,field:'archived'}))}
+};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  if(b.dataset.act==='closeInbox'&&b.classList.contains('ov')&&e.target!==b)return;
+  const fn=A[b.dataset.act];if(fn)fn(b.dataset.id,b.dataset.k,e);
+});
+document.addEventListener('input',e=>{
+  const t=e.target,k=t.dataset&&t.dataset.f;if(!k)return;
+  if(t.classList.contains('pin')){const v=t.value.replace(/\D/g,'').slice(0,4);if(v!==t.value)t.value=v}
+  if(t.classList.contains('up')){const s=t.selectionStart,v=t.value.toUpperCase();if(v!==t.value){t.value=v;try{t.setSelectionRange(s,s)}catch{}}}
+  S.form[k]=t.type==='checkbox'?t.checked:t.value;
+  if(k==='lPin'||k==='aPw'||k.startsWith('pin'))S.err='';
+  if(t.type==='checkbox'||t.tagName==='SELECT')render(true);else refresh();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lPin'){e.preventDefault();A.login()}if(e.key==='Enter'&&e.target.id==='aPw'){e.preventDefault();A.adminUnlock()}});
+document.addEventListener('change',async e=>{
+  const kind=e.target.dataset&&e.target.dataset.file;if(!kind)return;
+  const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;
+  if(kind==='bg'){
+    S.upBg=true;render(true);
+    try{const data=await shrink(file,900);
+      if(e.target.dataset.k==='style'&&myP()){await api('bg',{photo:data});toast(T('bg_set'),T('bg_set_sub'))}
+      else{S.draft={...S.draft,flag:'photo',bgLocal:data};toast(T('bg_set'),T('bg_set_sub'))}}
+    catch(err){console.error(err);toast(T('bg_fail'),errText(err),true)}
+    finally{S.upBg=false;render(true)}
+    return;
+  }
+  try{const data=await shrink(file);if(kind==='news')S.newsPhoto={data,url:data};else S.photo={data,url:data};render(true)}
+  catch{toast(T('img_bad'),T('img_try'),true)}
+});
+
+/* ---------- start ---------- */
+function start(){
+  const sess=store.get('rq2.sess',null);if(sess&&sess.pid&&sess.token){setSession(sess.pid,sess.token);S.view='player'}
+  document.documentElement.lang=S.lang||'en';
+  render(true);
+  if(!API_READY)return;
+  setTimeout(()=>{if(!ready()){S.slow=true;render()}},10000);
+  load();
+  setInterval(()=>{if(!document.hidden)load()},45000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+start();
+
+}
+
+</script>
+</body>
+</html>
